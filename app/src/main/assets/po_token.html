@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>po</title></head>
+<body>
+<script>
+/*
+ * Página mínima que PoTokenWebView carga para generar poTokens de YouTube.
+ * Kotlin añade la llamada a PoTokenWebView.downloadAndRunBotguard() justo antes del
+ * primer cierre de script, así que todas las funciones deben estar definidas en este bloque.
+ *
+ * Flujo:
+ *   1. runBotGuard(challenge)          -> ejecuta la VM de BotGuard y devuelve su respuesta.
+ *   2. createPoTokenMinter(signal, it) -> con el integrityToken crea la función que acuña tokens.
+ *   3. obtainPoToken(identificador)    -> acuña un poToken (Uint8Array) para ese identificador.
+ */
+
+var poTokenMint = null;
+
+function loadInterpreter(challenge) {
+    var js = challenge.interpreterJavascript || {};
+    var inline = js.privateDoNotAccessOrElseSafeScriptWrappedValue;
+    if (inline) {
+        new Function(inline)();
+        return Promise.resolve();
+    }
+    var src = js.privateDoNotAccessOrElseTrustedResourceUrlWrappedValue;
+    if (!src) return Promise.reject(new Error('BotGuard: sin intérprete'));
+    if (src.indexOf('//') === 0) src = 'https:' + src;
+    return new Promise(function (resolve, reject) {
+        var tag = document.createElement('script');
+        tag.src = src;
+        tag.onload = function () { resolve(); };
+        tag.onerror = function () { reject(new Error('BotGuard: no se pudo cargar el intérprete')); };
+        document.head.appendChild(tag);
+    });
+}
+
+function waitFor(check, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+        var started = Date.now();
+        (function poll() {
+            var value = check();
+            if (value) return resolve(value);
+            if (Date.now() - started > timeoutMs) return reject(new Error('BotGuard: tiempo de espera agotado'));
+            setTimeout(poll, 50);
+        })();
+    });
+}
+
+function runBotGuard(challenge) {
+    var webPoSignalOutput = [];
+    var vmFunctions = null;
+
+    return loadInterpreter(challenge).then(function () {
+        var vm = globalThis[challenge.globalName];
+        if (!vm || typeof vm.a !== 'function') throw new Error('BotGuard: VM no disponible');
+
+        var onVmReady = function (asyncSnapshot, shutdown, passEvent, checkCamera) {
+            vmFunctions = { asyncSnapshot: asyncSnapshot };
+        };
+        return Promise.resolve(vm.a(challenge.program, onVmReady, true, undefined, function () {}, [[], []]));
+    }).then(function () {
+        return waitFor(function () { return vmFunctions && vmFunctions.asyncSnapshot; }, 10000);
+    }).then(function (asyncSnapshot) {
+        return new Promise(function (resolve) {
+            asyncSnapshot(function (response) { resolve(response); },
+                [undefined, undefined, webPoSignalOutput, undefined]);
+        });
+    }).then(function (botguardResponse) {
+        if (!botguardResponse) throw new Error('BotGuard: respuesta vacía');
+        return { webPoSignalOutput: webPoSignalOutput, botguardResponse: botguardResponse };
+    });
+}
+
+function createPoTokenMinter(webPoSignalOutput, integrityToken) {
+    var getMinter = webPoSignalOutput && webPoSignalOutput[0];
+    if (typeof getMinter !== 'function') return Promise.reject(new Error('PoToken: sin generador'));
+    return Promise.resolve(getMinter(integrityToken)).then(function (mint) {
+        if (typeof mint !== 'function') throw new Error('PoToken: generador inválido');
+        poTokenMint = mint;
+    });
+}
+
+function obtainPoToken(identifier) {
+    if (!poTokenMint) return Promise.reject(new Error('PoToken: generador no creado'));
+    return Promise.resolve(poTokenMint(identifier)).then(function (token) {
+        if (!(token instanceof Uint8Array)) throw new Error('PoToken: resultado inválido');
+        return token;
+    });
+}
+</script>
+</body>
+</html>

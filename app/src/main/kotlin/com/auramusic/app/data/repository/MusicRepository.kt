@@ -53,6 +53,7 @@ class MusicRepository(
         private const val BROWSE_URL = "https://music.youtube.com/youtubei/v1/browse?prettyPrint=false"
         private const val NEXT_URL = "https://music.youtube.com/youtubei/v1/next?prettyPrint=false"
         private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+        private const val STREAM_FAILURE_TTL_MS = 10 * 60 * 1000L
         private val LRC_PATTERN = Pattern.compile("\\[(\\d+):(\\d+(?:\\.\\d+)?)\\](.*)")
 
         fun getCuratedQuickPicks(): List<Song> = listOf(
@@ -1190,6 +1191,34 @@ class MusicRepository(
         streamUrlCache.invalidate(songId)
     }
 
+    /** Clientes de YouTube cuyo stream falló al reproducirse, por canción, con su hora de fallo. */
+    private val failedStreamClients = java.util.concurrent.ConcurrentHashMap<String, Pair<Set<String>, Long>>()
+
+    /**
+     * El reproductor no pudo usar el stream de [songId]: se descarta la URL en caché y se anota
+     * qué cliente la entregó, para que el siguiente intento use otro en vez de repetir el mismo.
+     */
+    fun reportStreamFailure(songId: String) {
+        val failedClient = streamUrlCache[songId]?.clientName
+        streamUrlCache.invalidate(songId)
+        if (failedClient.isNullOrBlank()) return
+        val now = System.currentTimeMillis()
+        failedStreamClients.compute(songId) { _, previous ->
+            val stillValid = previous?.takeIf { now - it.second < STREAM_FAILURE_TTL_MS }?.first.orEmpty()
+            (stillValid + failedClient) to now
+        }
+        runCatching { InnerTubeXPlayer.markStreamClientFailed(songId, failedClient) }
+    }
+
+    private fun failedClientsFor(songId: String): Set<String> {
+        val entry = failedStreamClients[songId] ?: return emptySet()
+        if (System.currentTimeMillis() - entry.second >= STREAM_FAILURE_TTL_MS) {
+            failedStreamClients.remove(songId, entry)
+            return emptySet()
+        }
+        return entry.first
+    }
+
     suspend fun prefetchStreamUrl(songId: String) {
         if (songId.startsWith("local_") || streamUrlCache[songId] != null) return
         val localFile = File(File(context.filesDir, "downloads"), "$songId.m4a")
@@ -1278,7 +1307,9 @@ class MusicRepository(
                 YouTubeClient.ANDROID_VR_NO_AUTH,
                 YouTubeClient.IOS
             )
+            val failedClients = failedClientsFor(songId)
             for (fastClient in fastClients) {
+                if (fastClient.clientName in failedClients) continue
                 val resp = YouTube.player(videoId = songId, client = fastClient).getOrNull() ?: continue
                 if (resp.playabilityStatus.status != "OK") continue
                 val bestAudio = selectFormatByQuality(resp.streamingData?.adaptiveFormats.orEmpty())
@@ -1336,7 +1367,7 @@ class MusicRepository(
         }
 
         // 3. Último fallback a WEB_REMIX con cabeceras de origen music.youtube.com
-        try {
+        if (YouTubeClient.WEB_REMIX.clientName !in failedClientsFor(songId)) try {
             val playerResponse = YouTube.player(videoId = songId, client = YouTubeClient.WEB_REMIX).getOrNull()
             val bestFormat = selectFormatByQuality(playerResponse?.streamingData?.adaptiveFormats.orEmpty())
             val streamUrl = bestFormat?.url
@@ -1353,6 +1384,7 @@ class MusicRepository(
                     mediaId = songId,
                     url = streamUrl,
                     requestHeaders = headers,
+                    clientName = YouTubeClient.WEB_REMIX.clientName,
                     expiresInSeconds = playerResponse?.streamingData?.expiresInSeconds ?: (3600 * 5),
                     qualityLabel = label
                 )

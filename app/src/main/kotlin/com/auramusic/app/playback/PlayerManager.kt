@@ -96,6 +96,10 @@ class PlayerManager(
     private var hasAudioFocus: Boolean = false
 
     companion object {
+        /** Intentos extra por canción: hay hasta cinco fuentes de audio y cada reintento usa otra. */
+        private const val MAX_STREAM_RETRIES = 4
+        private const val MAX_CONSECUTIVE_FAILED_SONGS = 3
+
         @Volatile
         private var sharedAudioCache: SimpleCache? = null
         private val cacheLock = Any()
@@ -142,6 +146,10 @@ class PlayerManager(
     private var unshuffledQueue: List<Song> = emptyList()
     private var isUserCollectionQueue: Boolean = false
     private var retriedSongId: String? = null
+    /** Reintentos ya hechos para [retriedSongId]; cada uno pide el audio a otra fuente. */
+    private var songRetryCount: Int = 0
+    /** Canciones seguidas que no se pudieron reproducir; al llegar al tope se detiene en vez de recorrer la cola. */
+    private var consecutiveFailedSongs: Int = 0
     @Volatile
     private var isUiVisible: Boolean = true
     private var currentSpeed: Float = 1f
@@ -332,6 +340,8 @@ class PlayerManager(
                     }
                     Player.STATE_READY -> {
                         retriedSongId = null
+                        songRetryCount = 0
+                        consecutiveFailedSongs = 0
                         audioLab.attachAudioSession(player.audioSessionId)
                         player.playbackParameters = PlaybackParameters(currentSpeed, currentPitch)
                         updatePlaybackAndUiState {
@@ -365,14 +375,20 @@ class PlayerManager(
             override fun onPlayerError(error: PlaybackException) {
                 if (deckIndex != activeDeckIdx) return
                 Timber.e(error, "ExoPlayer Error en deck $deckIndex: ${error.errorCodeName}")
-                val current = _playbackState.value.currentSong
-                val lastPos = _playbackState.value.currentPositionMs
-                if (current != null) {
-                    // Invalidar siempre la URL en caché para no reintentar una URL expirada o bloqueada
-                    repository.invalidateStreamCache(current.id)
+                val current = _playbackState.value.currentSong ?: run {
+                    updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
+                    return
                 }
-                if (current != null && retriedSongId != current.id) {
+                val lastPos = _playbackState.value.currentPositionMs
+                // Descartar la URL y anotar el cliente que la dio, para que el reintento use otra fuente
+                repository.reportStreamFailure(current.id)
+
+                if (retriedSongId != current.id) {
                     retriedSongId = current.id
+                    songRetryCount = 0
+                }
+                if (songRetryCount < MAX_STREAM_RETRIES) {
+                    songRetryCount++
                     playSong(
                         song = current,
                         queue = _playbackState.value.queue,
@@ -381,26 +397,31 @@ class PlayerManager(
                         shuffleOrder = null,
                         isUserCollection = isUserCollectionQueue
                     )
-                } else {
-                    updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
-                    // Si falló al cambiar de canción en una cola de varias pistas, pasar a la siguiente pista disponible
-                    val queue = _playbackState.value.queue
-                    if (current != null && queue.size > 1) {
-                        val idx = queue.indexOfFirst { it.id == current.id }
-                        if (idx != -1 && idx + 1 < queue.size) {
-                            val fallbackNext = queue[idx + 1]
-                            retriedSongId = current.id
-                            playSong(
-                                song = fallbackNext,
-                                queue = queue,
-                                startPositionMs = 0L,
-                                isQueueNavigation = true,
-                                shuffleOrder = null,
-                                isUserCollection = isUserCollectionQueue
-                            )
-                        }
-                    }
+                    return
                 }
+
+                updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
+                consecutiveFailedSongs++
+                val queue = _playbackState.value.queue
+                val idx = queue.indexOfFirst { it.id == current.id }
+                val fallbackNext = queue.getOrNull(idx + 1)?.takeIf { idx != -1 }
+                if (fallbackNext == null || consecutiveFailedSongs >= MAX_CONSECUTIVE_FAILED_SONGS) {
+                    // No recorrer toda la cola en silencio: parar y explicar qué pasa
+                    consecutiveFailedSongs = 0
+                    AuraApplication.userManager.showToast(
+                        "No se pudo reproducir «${current.title}». Revisa tu conexión e inténtalo de nuevo"
+                    )
+                    return
+                }
+                AuraApplication.userManager.showToast("No se pudo reproducir «${current.title}», pasando a la siguiente")
+                playSong(
+                    song = fallbackNext,
+                    queue = queue,
+                    startPositionMs = 0L,
+                    isQueueNavigation = true,
+                    shuffleOrder = null,
+                    isUserCollection = isUserCollectionQueue
+                )
             }
         })
 
@@ -767,6 +788,7 @@ class PlayerManager(
 
         if (!isQueueNavigation) {
             isUserCollectionQueue = isUserCollection
+            consecutiveFailedSongs = 0
         }
 
         // En reproducción directa (sin crossfade en curso), usar siempre el Deck 0 primario
@@ -857,6 +879,8 @@ class PlayerManager(
                 Timber.e("No se pudo obtener URL de stream para: ${song.title}")
                 if (offlineOnly) {
                     AuraApplication.userManager.showToast("Modo Offline activo: esta canción no está descargada")
+                } else {
+                    AuraApplication.userManager.showToast("No se pudo cargar «${song.title}». Revisa tu conexión")
                 }
                 updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
             }
@@ -939,8 +963,8 @@ class PlayerManager(
 
             if (!isActive) return@launch
             if (incomingPlayer.playbackState == Player.STATE_IDLE) {
-                // Si el stream en caché falló al preparar, invalidar y reproducir de forma directa
-                repository.invalidateStreamCache(nextSong.id)
+                // Si el stream en caché falló al preparar, descartarlo y reproducir de forma directa
+                repository.reportStreamFailure(nextSong.id)
                 isCrossfading = false
                 retiringDeckIdx = -1
                 playSong(
