@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -37,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -264,7 +266,7 @@ fun AuraMusicApp() {
         }
         launch {
             delay(450L)
-            val liveTrending = repository.searchSongs("Top Hits Globales 2025")
+            val liveTrending = repository.searchSongs("Top Hits Globales ${java.time.Year.now().value}")
             if (liveTrending.isNotEmpty()) {
                 trendingSongs = liveTrending
             }
@@ -535,9 +537,19 @@ fun AuraMusicApp() {
 
                         // Capa inferior: MiniPlayer deslizable + Barra (Flotante o Normal según Ajustes)
                         val isFloatingNav = userSettings.navBarStyle == NavBarStyle.FLOATING
+                        val scrimColor = MaterialTheme.colorScheme.background
                         Column(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .background(
+                                    Brush.verticalGradient(
+                                        0f to scrimColor.copy(alpha = 0f),
+                                        0.22f to scrimColor.copy(alpha = 0.92f),
+                                        0.5f to scrimColor
+                                    )
+                                )
+                                .padding(top = 24.dp)
                                 .then(if (isFloatingNav) Modifier.navigationBarsPadding() else Modifier),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -844,16 +856,16 @@ fun AuraMusicApp() {
                     .padding(top = 8.dp, start = 24.dp, end = 24.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    shadowElevation = 8.dp
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    shadowElevation = 6.dp
                 ) {
                     Text(
                         text = toastMessage.orEmpty(),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.background,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
                     )
                 }
             }

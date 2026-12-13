@@ -1235,7 +1235,7 @@ class UserManager(private val context: Context) {
                         artist = obj.optString("artist"),
                         album = obj.optString("album").takeIf { it.isNotBlank() },
                         thumbnailUrl = obj.optString("thumbnailUrl"),
-                        durationSeconds = obj.optLong("durationSeconds", 210L),
+                        durationSeconds = obj.optLong("durationSeconds", 0L),
                         localFilePath = obj.optString("localFilePath").takeIf { it.isNotBlank() },
                         isFavorite = favIds.contains(id)
                     )

@@ -1,5 +1,6 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.utils.artistAndLength
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -57,7 +58,8 @@ import androidx.compose.ui.unit.sp
 import com.auramusic.app.data.models.Song
 import com.auramusic.app.i18n.LocalAuraStrings
 import com.auramusic.app.ui.components.AuraCover
-import com.auramusic.app.ui.components.AuraMonogramGlyph
+import com.auramusic.app.ui.components.AuraGutter
+import com.auramusic.app.ui.components.TextTabs
 import com.auramusic.app.utils.formatDuration
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -154,93 +156,48 @@ fun ExploreScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(start = AuraGutter, end = 8.dp, top = 22.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AuraMonogramGlyph(color = primaryColor, size = 26.dp)
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier.size(36.dp)
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = strings.explore,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (currentPlayingSong != null) {
+                            "${strings.becauseYouListen} · ${currentPlayingSong.artist}"
+                        } else {
+                            "Desliza la espiral para descubrir música"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(onClick = onOpenSettings) {
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = strings.settings,
-                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.78f),
-                        modifier = Modifier.size(20.dp)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 22.dp)
-            ) {
-                Text(
-                    text = strings.explore,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 28.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+            Spacer(modifier = Modifier.height(12.dp))
 
-                Text(
-                    text = if (currentPlayingSong != null) {
-                        "${currentPlayingSong.title} • ${currentPlayingSong.artist}"
-                    } else {
-                        "Desliza la espiral para descubrir música"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = primaryColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 22.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(genres) { genre ->
-                    val isSel = selectedGenre == genre
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(18.dp))
-                            .clickable {
-                                selectedGenre = genre
-                                onGenreFilterSelected(genre)
-                            },
-                        shape = RoundedCornerShape(18.dp),
-                        color = if (isSel) {
-                            primaryColor.copy(alpha = 0.16f)
-                        } else {
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
-                        },
-                        border = BorderStroke(
-                            width = if (isSel) 1.dp else 0.8.dp,
-                            color = if (isSel) {
-                                primaryColor.copy(alpha = 0.85f)
-                            } else {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                            }
-                        )
-                    ) {
-                        Text(
-                            text = genre,
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = 12.5.sp
-                            ),
-                            color = if (isSel) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
-                        )
-                    }
+            TextTabs(
+                tabs = genres,
+                selected = selectedGenre,
+                onSelect = { genre ->
+                    selectedGenre = genre
+                    onGenreFilterSelected(genre)
                 }
-            }
+            )
 
             LazyColumn(
                 state = listState,
@@ -364,7 +321,7 @@ fun ExploreScreen(
                             Spacer(modifier = Modifier.height(2.dp))
 
                             Text(
-                                text = "${song.artist} • ${formatDuration(song.durationSeconds)}",
+                                text = song.artistAndLength(),
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     fontSize = if (isFocal) 13.sp else 12.sp
                                 ),

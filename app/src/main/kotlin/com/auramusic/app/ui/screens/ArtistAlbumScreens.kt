@@ -1,5 +1,6 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.utils.artistAndLength
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -292,22 +293,7 @@ fun ArtistScreen(
                             )
                         }
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.Black.copy(alpha = 0.32f))
-                                .padding(horizontal = 10.dp, vertical = 5.dp)
-                        ) {
-                            AuraAppLogoBadge(iconStyle = currentAppIcon, size = 22.dp)
-                            Text(
-                                text = "AURA Music",
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Spacer(modifier = Modifier.weight(1f))
 
                         Box {
                             IconButton(
@@ -393,7 +379,7 @@ fun ArtistScreen(
 
                         Spacer(modifier = Modifier.height(2.dp))
 
-                        Text(
+                        if (listenersLabel.isNotBlank()) Text(
                             text = listenersLabel,
                             color = textSecondary,
                             fontSize = 13.5.sp,
@@ -628,7 +614,7 @@ fun ArtistScreen(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "${(3892 - index * 420).coerceAtLeast(150)} M reproducciones",
+                                    text = song.album?.takeIf { it.isNotBlank() } ?: song.artist,
                                     color = textSecondary,
                                     fontSize = 12.sp,
                                     maxLines = 1
@@ -636,7 +622,7 @@ fun ArtistScreen(
                             }
 
                             Text(
-                                text = formatDuration(song.durationSeconds.takeIf { it > 0 } ?: 210L),
+                                text = if (song.durationSeconds > 0) formatDuration(song.durationSeconds) else "",
                                 color = textSecondary,
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 8.dp)
@@ -869,18 +855,18 @@ fun ArtistScreen(
                             verticalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
                             // 1. Biografía
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (artistMeta.bio.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Biografía", color = textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text(
                                     text = artistMeta.bio,
-                                    color = Color(0xFFCBD5E1),
+                                    color = textSecondary,
                                     fontSize = 14.sp,
                                     lineHeight = 22.sp
                                 )
                             }
 
-                            // 2. Datos
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // 2. Datos (sólo los que conocemos de verdad)
+                            if (listOf(artistMeta.realName, artistMeta.birthDate, artistMeta.origin, artistMeta.genres, artistMeta.officialWebsite).any { it.isNotBlank() }) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text("Datos", color = textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
                                 Surface(
@@ -893,11 +879,11 @@ fun ArtistScreen(
                                         modifier = Modifier.padding(16.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        ArtistDataRow(Icons.Default.Badge, "Nombre real", artistMeta.realName, textPrimary, textSecondary, primaryColor)
-                                        ArtistDataRow(Icons.Default.Cake, "Nacimiento", artistMeta.birthDate, textPrimary, textSecondary, primaryColor)
-                                        ArtistDataRow(Icons.Default.Place, "Origen", artistMeta.origin, textPrimary, textSecondary, primaryColor)
-                                        ArtistDataRow(Icons.Default.MusicNote, "Géneros", artistMeta.genres, textPrimary, textSecondary, primaryColor)
-                                        ArtistDataRow(Icons.Default.Link, "Sitio oficial", artistMeta.officialWebsite, textPrimary, textSecondary, primaryColor, isLink = true)
+                                        if (artistMeta.realName.isNotBlank()) ArtistDataRow(Icons.Default.Badge, "Nombre real", artistMeta.realName, textPrimary, textSecondary, primaryColor)
+                                        if (artistMeta.birthDate.isNotBlank()) ArtistDataRow(Icons.Default.Cake, "Nacimiento", artistMeta.birthDate, textPrimary, textSecondary, primaryColor)
+                                        if (artistMeta.origin.isNotBlank()) ArtistDataRow(Icons.Default.Place, "Origen", artistMeta.origin, textPrimary, textSecondary, primaryColor)
+                                        if (artistMeta.genres.isNotBlank()) ArtistDataRow(Icons.Default.MusicNote, "Géneros", artistMeta.genres, textPrimary, textSecondary, primaryColor)
+                                        if (artistMeta.officialWebsite.isNotBlank()) ArtistDataRow(Icons.Default.Link, "Sitio oficial", artistMeta.officialWebsite, textPrimary, textSecondary, primaryColor, isLink = true)
                                     }
                                 }
                             }
@@ -972,7 +958,7 @@ fun ArtistScreen(
                             }
 
                             // 4. En números
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (artistMeta.monthlyListenersNumber.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text("En números", color = textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
                                 Row(
@@ -1016,7 +1002,7 @@ fun ArtistScreen(
                             }
 
                             // 5. Premios destacados
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (artistMeta.awards.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text("Premios destacados", color = textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
                                 artistMeta.awards.forEach { award ->
@@ -1477,7 +1463,7 @@ fun AlbumScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${song.artist} • ${formatDuration(song.durationSeconds)}",
+                                text = song.artistAndLength(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.70f),
                                 maxLines = 1,
@@ -1608,26 +1594,20 @@ private fun getRichArtistMetadata(name: String, serverBio: String?): DynamicArti
         )
 
         else -> DynamicArtistMeta(
-            realName = cleanName,
-            birthDate = "Trayectoria Destacada",
-            origin = "Artista Internacional",
-            genres = "Música Global, Streaming",
-            officialWebsite = "${cleanName.lowercase().replace(Regex("[^a-z0-9]"), "")}.com",
-            monthlyListeners = "32,4 M oyentes mensuales",
-            monthlyListenersNumber = "32,4 M",
-            totalPlays = "14,8 B",
-            followers = "18,6 M",
-            bio = serverBio?.takeIf { it.isNotBlank() }
-                ?: "$cleanName es un artista reconocido en la escena musical internacional con un catálogo variado de álbumes, sencillos y presentaciones de alto impacto en plataformas de streaming.",
+            // Sin datos verificados: no se inventan cifras, premios ni discografía.
+            realName = "",
+            birthDate = "",
+            origin = "",
+            genres = "",
+            officialWebsite = "",
+            monthlyListeners = "",
+            monthlyListenersNumber = "",
+            totalPlays = "",
+            followers = "",
+            bio = serverBio?.takeIf { it.isNotBlank() }.orEmpty(),
             relatedArtists = defaultRelated,
-            awards = listOf(
-                ArtistAwardItem("Reconocimientos de Streaming", "Millones de reproducciones digitales"),
-                ArtistAwardItem("Premios de la Industria", "Nominaciones y posicionamiento en listas")
-            ),
-            defaultAlbums = listOf(
-                DefaultAlbumItem("gen_1", "Greatest Hits", "2024"),
-                DefaultAlbumItem("gen_2", "Studio Session", "2023")
-            )
+            awards = emptyList(),
+            defaultAlbums = emptyList()
         )
     }
 }

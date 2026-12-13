@@ -533,7 +533,7 @@ class MusicRepository(
                         album = songItem.album?.name,
                         albumId = songItem.album?.id,
                         thumbnailUrl = cover,
-                        durationSeconds = songItem.duration?.toLong() ?: 210L
+                        durationSeconds = songItem.duration?.toLong() ?: 0L
                     )
                 }
             }
@@ -942,7 +942,7 @@ class MusicRepository(
                                     album = resolvedTitle,
                                     albumId = albumId,
                                     thumbnailUrl = normalizeCover((songItem.thumbnail ?: page.album.thumbnail).resize(544, 544), songItem.id),
-                                    durationSeconds = songItem.duration?.toLong() ?: 210L
+                                    durationSeconds = songItem.duration?.toLong() ?: 0L
                                 )
                             )
                         }
@@ -1011,7 +1011,7 @@ class MusicRepository(
                                 val artist = bylineRuns?.optJSONObject(0)?.optString("text") ?: currentArtist
                                 val lengthStr = panelItem.optJSONObject("lengthText")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text")
                                     ?: panelItem.optJSONObject("lengthText")?.optString("simpleText").orEmpty()
-                                val durSec = parseDurationSeconds(lengthStr) ?: 210L
+                                val durSec = parseDurationSeconds(lengthStr) ?: 0L
 
                                 val thumbs = panelItem.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
                                 val rawThumb = if (thumbs != null && thumbs.length() > 0) {
@@ -1684,7 +1684,7 @@ class MusicRepository(
                 artist = artist,
                 artistId = artistId,
                 thumbnailUrl = normalizeCover(rawThumb, videoId),
-                durationSeconds = durationSec ?: 210L
+                durationSeconds = durationSec ?: 0L
             )
         } catch (_: Exception) {
             return null
@@ -1722,7 +1722,7 @@ class MusicRepository(
             }
             if (videoId.length != 11) return null
 
-            var durationSec = 210L
+            var durationSec = 0L
             val fixed0 = col.optJSONArray("fixedColumns")?.optJSONObject(0)
                 ?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")
             val fixedText = fixed0?.optJSONObject("text")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text")

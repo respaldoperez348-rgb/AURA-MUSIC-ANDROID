@@ -2,56 +2,63 @@ package com.auramusic.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val AuraViolet = Color(0xFF8B5CF6)
-val AuraGold = Color(0xFFF5A623)
-val AuraCyan = Color(0xFF38BDF8)
-val AuraBlue = Color(0xFF3B82F6)
-val AuraTeal = Color(0xFF1DB954)
-val AuraOrange = Color(0xFFF97316)
-val AuraCrimson = Color(0xFFE11D48)
-val AuraSakura = Color(0xFFEC4899)
-val AuraLavender = Color(0xFFA855F7)
-val AuraLime = Color(0xFF84CC16)
-val AuraCopper = Color(0xFFD97706)
-val AuraGraphiteLight = Color(0xFF334155)
-val AuraGraphiteDark = Color(0xFF94A3B8)
+/*
+ * Paleta AURA.
+ *
+ * Los acentos están afinados a mano (no son los tonos de stock de Tailwind/Material):
+ * ligeramente desaturados para que convivan con portadas de álbum sin pelear con ellas,
+ * y con luminancia suficiente para leerse sobre los fondos oscuros cálidos.
+ */
+val AuraViolet = Color(0xFF9D8CF5)
+val AuraGold = Color(0xFFE9B04C)
+val AuraCyan = Color(0xFF67C3D6)
+val AuraBlue = Color(0xFF6B95EE)
+val AuraTeal = Color(0xFF4CC38A)
+val AuraOrange = Color(0xFFEF7A43)
+val AuraCrimson = Color(0xFFE5534B)
+val AuraSakura = Color(0xFFEE93B5)
+val AuraLavender = Color(0xFFC3A0EA)
+val AuraLime = Color(0xFFB9D14A)
+val AuraCopper = Color(0xFFC98A5E)
+val AuraGraphiteLight = Color(0xFF3A3833)
+val AuraGraphiteDark = Color(0xFFBDB6A9)
 
-// Light Theme Colors
-val LightBackground = Color(0xFFF5F5F7)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceSubtle = Color(0xFFEBEBF2)
-val LightTextPrimary = Color(0xFF111827)
-val LightTextSecondary = Color(0xFF64748B)
-val LightBorder = Color(0xFFE2E8F0)
+// Claro: papel cálido, no blanco de pantalla
+val LightBackground = Color(0xFFF4F1EA)
+val LightSurface = Color(0xFFFBF9F4)
+val LightSurfaceSubtle = Color(0xFFE9E4D9)
+val LightTextPrimary = Color(0xFF1B1A17)
+val LightTextSecondary = Color(0xFF6E685D)
+val LightBorder = Color(0x1F1B1A17)
 
-// Dark Modern Theme Colors (Carbón suave #121212 -> #181818 -> #282828)
-val DarkBackground = Color(0xFF121212)
-val DarkSurface = Color(0xFF181818)
-val DarkSurfaceSubtle = Color(0xFF282828)
-val DarkTextPrimary = Color(0xFFFFFFFF)
-val DarkTextSecondary = Color(0xFFB3B3B3)
-val DarkBorder = Color(0x1AFFFFFF)
+// Carbón Estudio (por defecto): negro cálido, como la funda de un vinilo
+val DarkBackground = Color(0xFF0F0E0C)
+val DarkSurface = Color(0xFF181714)
+val DarkSurfaceSubtle = Color(0xFF23211D)
+val DarkTextPrimary = Color(0xFFF1ECE2)
+val DarkTextSecondary = Color(0xFF9C968B)
+val DarkBorder = Color(0x14F1ECE2)
 
-// Pure AMOLED Theme Colors (#000000)
+// AMOLED puro
 val AmoledBackground = Color(0xFF000000)
-val AmoledSurface = Color(0xFF121214)
-val AmoledSurfaceSubtle = Color(0xFF1F1F24)
+val AmoledSurface = Color(0xFF0E0E0D)
+val AmoledSurfaceSubtle = Color(0xFF1A1A18)
 
-// Slate Charcoal Theme Colors (#121214 -> #1C1C21 -> #27272E)
-val MidnightVioletBg = Color(0xFF121214)
-val MidnightVioletSurface = Color(0xFF1C1C21)
-val MidnightVioletSubtle = Color(0xFF27272E)
-val MidnightTextPrimary = Color(0xFFF4F4F6)
-val MidnightTextSecondary = Color(0xFFA1A1AA)
+// Pizarra Nocturna: grafito neutro
+val MidnightVioletBg = Color(0xFF111113)
+val MidnightVioletSurface = Color(0xFF1A1A1D)
+val MidnightVioletSubtle = Color(0xFF252529)
+val MidnightTextPrimary = Color(0xFFECECEF)
+val MidnightTextSecondary = Color(0xFF9C9CA4)
 
-// Hi-Fi Slate Theme Colors (#0F172A -> #1E293B -> #283548)
-val CyberCarbonBg = Color(0xFF0F172A)
-val CyberCarbonSurface = Color(0xFF1E293B)
-val CyberCarbonSubtle = Color(0xFF283548)
-val CyberTextPrimary = Color(0xFFF1F5F9)
-val CyberTextSecondary = Color(0xFF94A3B8)
+// Hi-Fi Pizarra: azul tinta, tipo consola de estudio
+val CyberCarbonBg = Color(0xFF0D1117)
+val CyberCarbonSurface = Color(0xFF151B24)
+val CyberCarbonSubtle = Color(0xFF1F2733)
+val CyberTextPrimary = Color(0xFFE6EBF2)
+val CyberTextSecondary = Color(0xFF8C97A8)
 
-// Warm Espresso Theme Colors
-val WarmEspressoBg = Color(0xFF141110)
-val WarmEspressoSurface = Color(0xFF1F1A18)
-val WarmEspressoSubtle = Color(0xFF2C2421)
+// Café Nocturno
+val WarmEspressoBg = Color(0xFF15100D)
+val WarmEspressoSurface = Color(0xFF201813)
+val WarmEspressoSubtle = Color(0xFF2D231C)

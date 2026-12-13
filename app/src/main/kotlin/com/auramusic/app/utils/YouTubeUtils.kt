@@ -45,7 +45,15 @@ fun String.resize(
  * Formatea segundos en mm:ss (ej. 230 -> "3:50")
  */
 fun formatDuration(seconds: Long): String {
-    val mins = seconds / 60
-    val secs = seconds % 60
-    return String.format("%d:%02d", mins, secs)
+    val safe = seconds.coerceAtLeast(0)
+    val mins = safe / 60
+    val secs = safe % 60
+    return String.format(java.util.Locale.ROOT, "%d:%02d", mins, secs)
 }
+
+/**
+ * "Artista · 3:41" para filas de canciones; si la duración no se conoce
+ * (0 o negativa) muestra sólo el artista en lugar de inventar un valor.
+ */
+fun com.auramusic.app.data.models.Song.artistAndLength(): String =
+    if (durationSeconds > 0) "$artist · ${formatDuration(durationSeconds)}" else artist

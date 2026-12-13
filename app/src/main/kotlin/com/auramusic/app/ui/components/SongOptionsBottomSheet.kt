@@ -1,5 +1,6 @@
 package com.auramusic.app.ui.components
 
+import com.auramusic.app.utils.artistAndLength
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -121,7 +122,7 @@ fun SongOptionsBottomSheet(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${song.artist} • ${formatDuration(song.durationSeconds)}",
+                        text = song.artistAndLength(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

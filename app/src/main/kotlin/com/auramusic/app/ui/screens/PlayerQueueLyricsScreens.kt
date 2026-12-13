@@ -1,5 +1,6 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.utils.artistAndLength
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
@@ -54,10 +55,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.FastForward
@@ -127,7 +128,6 @@ import com.auramusic.app.i18n.LocalAuraStrings
 import com.auramusic.app.playback.PlaybackState
 import com.auramusic.app.ui.components.AuraCover
 import com.auramusic.app.ui.components.AuraPlayerBackdrop
-import com.auramusic.app.ui.components.WaveformVisualizer
 import com.auramusic.app.ui.components.rememberCoverVisualData
 import com.auramusic.app.utils.LyricCardSharer
 import com.auramusic.app.utils.formatDuration
@@ -167,8 +167,6 @@ fun ExpandedPlayerScreen(
         computeBlurBitmap = backdropMode == PlayerBackdropMode.SOFT_BLUR || styleMode == PlayerStyleMode.FULL_BLEED
     )
 
-    var isVinylMode by remember { mutableStateOf(false) }
-    var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
     val progress = if (playbackState.durationMs > 0) {
         (playbackState.currentPositionMs.toFloat() / playbackState.durationMs).coerceIn(0f, 1f)
@@ -275,513 +273,30 @@ fun ExpandedPlayerScreen(
         return
     }
 
-    val coverScale by animateFloatAsState(
-        targetValue = if (playbackState.isPlaying) 1.03f else 0.95f,
-        animationSpec = tween(durationMillis = 380),
-        label = "auraCoverScale"
-    )
-
-    val vinylTransition = rememberInfiniteTransition(label = "auraVinylSpin")
-    val vinylAngle by vinylTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "auraVinylAngle"
-    )
-
-    var liveLyrics by remember(song.id) { mutableStateOf<List<LyricLine>>(emptyList()) }
-    LaunchedEffect(song.id) {
-        liveLyrics = AuraApplication.repository.fetchSyncedLyrics(song)
-    }
-    val livePosMs = playbackState.currentPositionMs + playbackState.lyricsOffsetMs
-    val activeLyricIndex = remember(liveLyrics, livePosMs) {
-        if (liveLyrics.isEmpty()) -1
-        else liveLyrics.indexOfLast { it.timeMs <= livePosMs + 300L }.coerceAtLeast(0)
-    }
-    val prevLyricLine = if (activeLyricIndex > 0) liveLyrics.getOrNull(activeLyricIndex - 1)?.text else null
-    val activeLyricLine = if (activeLyricIndex >= 0) liveLyrics.getOrNull(activeLyricIndex)?.text else null
-    val nextLyricLine = if (activeLyricIndex >= 0) liveLyrics.getOrNull(activeLyricIndex + 1)?.text else null
-
-    val onFg = if (backdropMode == PlayerBackdropMode.SOFT_BLUR) Color.White else MaterialTheme.colorScheme.onBackground
-    val onFgMuted = if (backdropMode == PlayerBackdropMode.SOFT_BLUR) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
-    val accentControl = MaterialTheme.colorScheme.primary
-    val onAccentControl = if (accentControl.luminance() > 0.36f) Color(0xFF090B0F) else Color.White
-    var dismissDragY by remember { mutableFloatStateOf(0f) }
-
-    Box(
+    StudioPlayerLayout(
+        song = song,
+        nextSong = nextSong,
+        playbackState = playbackState,
+        visualData = visualData,
+        backdropMode = backdropMode,
+        progress = progress,
+        totalSeconds = totalSeconds,
+        isFavorite = isFavorite,
+        onToggleFavorite = onToggleFavorite,
+        onCycleStyle = onCycleStyle,
+        onPlayPause = onPlayPause,
+        onNext = onNext,
+        onPrevious = onPrevious,
+        onShuffle = onShuffle,
+        onRepeat = onRepeat,
+        onSeek = onSeek,
+        onBackClick = onBackClick,
+        onLyricsClick = onLyricsClick,
+        onQueueClick = onQueueClick,
+        onAudioLabClick = onAudioLabClick,
+        onOptionsClick = onOptionsClick,
         modifier = modifier
-            .fillMaxSize()
-            .graphicsLayer { translationY = dismissDragY.coerceAtLeast(0f) }
-            .pointerInput(song.id) {
-                detectVerticalDragGestures(
-                    onDragStart = { dismissDragY = 0f },
-                    onVerticalDrag = { _, dragAmount ->
-                        dismissDragY = (dismissDragY + dragAmount).coerceAtLeast(0f)
-                    },
-                    onDragEnd = {
-                        if (dismissDragY > 150f) onBackClick()
-                        dismissDragY = 0f
-                    },
-                    onDragCancel = { dismissDragY = 0f }
-                )
-            }
-    ) {
-        AuraPlayerBackdrop(
-            mode = backdropMode,
-            visualData = visualData,
-            isPlaying = playbackState.isPlaying,
-            haloCenterYFraction = 0.34f
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Cabecera Kinetic Player: Colapsar | Álbum + OPUS kbps | Estilo & Ecualizador
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Cerrar",
-                        tint = onFg,
-                        modifier = Modifier.size(30.dp)
-                    )
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = song.album?.takeIf { it.isNotBlank() } ?: "AURA Music",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = onFg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = onFg.copy(alpha = 0.08f),
-                        border = BorderStroke(
-                            width = 0.8.dp,
-                            color = onFg.copy(alpha = 0.16f)
-                        )
-                    ) {
-                        Text(
-                            text = playbackState.streamQualityLabel,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.6.sp
-                            ),
-                            color = onFg.copy(alpha = 0.90f),
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    IconButton(onClick = onCycleStyle, modifier = Modifier.size(38.dp)) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "Cambiar estilo visual",
-                            tint = onFg.copy(alpha = 0.85f),
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-                    IconButton(onClick = onAudioLabClick, modifier = Modifier.size(38.dp)) {
-                        Icon(
-                            imageVector = Icons.Default.Tune,
-                            contentDescription = strings.audioLab,
-                            tint = onFg,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Portada flotante con halo inferior y swipe izquierdo/derecho
-            Box(
-                contentAlignment = Alignment.BottomEnd,
-                modifier = Modifier
-                    .size(278.dp)
-                    .drawBehind {
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    visualData.haloColor.copy(alpha = 0.36f),
-                                    Color.Transparent
-                                ),
-                                center = Offset(size.width * 0.5f, size.height * 0.68f),
-                                radius = size.width * 0.68f
-                            ),
-                            radius = size.width * 0.68f,
-                            center = Offset(size.width * 0.5f, size.height * 0.68f)
-                        )
-                    }
-                    .pointerInput(song.id) {
-                        detectHorizontalDragGestures(
-                            onDragStart = { dragAccumulator = 0f },
-                            onHorizontalDrag = { change, dragAmount ->
-                                change.consume()
-                                dragAccumulator += dragAmount
-                            },
-                            onDragEnd = {
-                                if (dragAccumulator < -95f) onNext()
-                                else if (dragAccumulator > 95f) onPrevious()
-                                dragAccumulator = 0f
-                            }
-                        )
-                    }
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = coverScale
-                            scaleY = coverScale
-                            if (isVinylMode && playbackState.isPlaying) {
-                                rotationZ = vinylAngle
-                            }
-                            translationX = (dragAccumulator * 0.25f).coerceIn(-60f, 60f)
-                        }
-                        .clickable { isVinylMode = !isVinylMode },
-                    shape = if (isVinylMode) CircleShape else RoundedCornerShape(24.dp),
-                    shadowElevation = 20.dp,
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        AuraCover(
-                            thumbnailUrl = song.thumbnailUrl,
-                            id = song.id,
-                            title = song.title,
-                            artist = song.artist,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                        if (isVinylMode) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF090B0F))
-                                    .border(2.dp, accentControl.copy(alpha = 0.7f), CircleShape)
-                            )
-                        }
-                    }
-                }
-
-                Surface(
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .clip(CircleShape)
-                        .clickable { isVinylMode = !isVinylMode },
-                    shape = CircleShape,
-                    color = Color.Black.copy(alpha = 0.45f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Album,
-                        contentDescription = "Estilo Vinilo",
-                        tint = if (isVinylMode) accentControl else Color.White.copy(alpha = 0.85f),
-                        modifier = Modifier
-                            .padding(6.dp)
-                            .size(16.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Título de la pista, Artista y Corazón único
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = song.title,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 22.sp
-                        ),
-                        color = onFg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = song.artist,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = onFgMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Me gusta",
-                        tint = if (isFavorite) FavoriteRed else onFg
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Onda acústica interactiva en tono cálido AURA
-            WaveformVisualizer(
-                progress = progress,
-                songSeed = song.id,
-                barCount = 44,
-                activeColor = accentControl,
-                inactiveColor = onFgMuted.copy(alpha = 0.28f),
-                onSeek = onSeek,
-                modifier = Modifier.height(34.dp)
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = formatDuration(currentSeconds),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                    color = onFgMuted
-                )
-                Text(
-                    text = formatDuration(totalSeconds),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                    color = onFgMuted
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Controles principales con Anillo Ámbar Luminoso
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onShuffle) {
-                    Icon(
-                        imageVector = Icons.Default.Shuffle,
-                        contentDescription = "Aleatorio",
-                        tint = if (playbackState.isShuffleEnabled) accentControl else onFgMuted
-                    )
-                }
-
-                IconButton(onClick = onPrevious) {
-                    Icon(
-                        imageVector = Icons.Default.SkipPrevious,
-                        contentDescription = "Anterior",
-                        tint = onFg,
-                        modifier = Modifier.size(34.dp)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(accentControl.copy(alpha = 0.16f))
-                        .border(2.dp, accentControl.copy(alpha = 0.85f), CircleShape)
-                        .clickable { onPlayPause() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(58.dp)
-                            .clip(CircleShape)
-                            .background(accentControl),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (playbackState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (playbackState.isPlaying) "Pausar" else "Reproducir",
-                            tint = onAccentControl,
-                            modifier = Modifier.size(34.dp)
-                        )
-                    }
-                }
-
-                IconButton(onClick = onNext) {
-                    Icon(
-                        imageVector = Icons.Default.SkipNext,
-                        contentDescription = "Siguiente",
-                        tint = onFg,
-                        modifier = Modifier.size(34.dp)
-                    )
-                }
-
-                IconButton(onClick = onRepeat) {
-                    Icon(
-                        imageVector = Icons.Default.Repeat,
-                        contentDescription = "Repetir",
-                        tint = if (playbackState.isRepeatEnabled) accentControl else onFgMuted
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Tarjeta expandida de Live-Lyrics (3 líneas sincronizadas) para equilibrar sin espacios vacíos
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .heightIn(min = 112.dp)
-                    .padding(bottom = 14.dp)
-                    .shadow(14.dp, RoundedCornerShape(22.dp), spotColor = Color(0x35000000))
-                    .clip(RoundedCornerShape(22.dp))
-                    .pointerInput(song.id) {
-                        var upDy = 0f
-                        detectVerticalDragGestures(
-                            onDragStart = { upDy = 0f },
-                            onVerticalDrag = { _, dragAmount -> upDy += dragAmount },
-                            onDragEnd = {
-                                if (upDy < -60f) onLyricsClick()
-                                else if (upDy > 140f) onBackClick()
-                                upDy = 0f
-                            }
-                        )
-                    }
-                    .clickable { onLyricsClick() },
-                shape = RoundedCornerShape(22.dp),
-                color = if (backdropMode == PlayerBackdropMode.SOFT_BLUR) {
-                    Color(0xFF13161D).copy(alpha = 0.72f)
-                } else {
-                    MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
-                },
-                border = BorderStroke(0.85.dp, onFg.copy(alpha = 0.14f))
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = strings.liveLyricsTag,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.5.sp
-                            ),
-                            color = accentControl
-                        )
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = onQueueClick,
-                                modifier = Modifier.size(30.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.QueueMusic,
-                                    contentDescription = strings.queue,
-                                    tint = onFg.copy(alpha = 0.88f),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            IconButton(
-                                onClick = { onOptionsClick(song) },
-                                modifier = Modifier.size(30.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = "Opciones",
-                                    tint = onFg.copy(alpha = 0.88f),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
-                    ) {
-                        if (!activeLyricLine.isNullOrBlank()) {
-                            if (!prevLyricLine.isNullOrBlank()) {
-                                Text(
-                                    text = prevLyricLine,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
-                                    color = onFgMuted.copy(alpha = 0.65f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Text(
-                                text = activeLyricLine,
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 18.sp,
-                                    lineHeight = 23.sp
-                                ),
-                                color = onFg,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (!nextLyricLine.isNullOrBlank()) {
-                                Text(
-                                    text = nextLyricLine,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
-                                    color = onFgMuted.copy(alpha = 0.65f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        } else if (nextSong != null) {
-                            Text(
-                                text = strings.upNext,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = onFgMuted
-                            )
-                            Text(
-                                text = "${nextSong.title} • ${nextSong.artist}",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = onFg,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        } else {
-                            Text(
-                                text = strings.tapForLyrics,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = onFgMuted
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -917,7 +432,7 @@ private fun FullBleedPlayerLayout(
                         .clip(CircleShape)
                         .background(Color.Black.copy(alpha = 0.38f))
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = "Estilo", tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Palette, contentDescription = "Estilo", tint = Color.White, modifier = Modifier.size(18.dp))
                 }
                 IconButton(
                     onClick = onAudioLabClick,
@@ -1003,12 +518,10 @@ private fun FullBleedPlayerLayout(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            WaveformVisualizer(
+            TimelineScrubber(
                 progress = progress,
-                songSeed = song.id,
-                barCount = 46,
-                activeColor = Color.White,
-                inactiveColor = Color.White.copy(alpha = 0.30f),
+                fillColor = Color.White,
+                trackColor = Color.White.copy(alpha = 0.30f),
                 onSeek = onSeek,
                 modifier = Modifier.height(30.dp)
             )
@@ -1246,7 +759,7 @@ private fun EditorialCurvoPlayerLayout(
                     onClick = onCycleStyle,
                     modifier = Modifier.size(38.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.38f))
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = "Cambiar estilo", tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Palette, contentDescription = "Cambiar estilo", tint = Color.White, modifier = Modifier.size(18.dp))
                 }
                 IconButton(
                     onClick = onAudioLabClick,
@@ -1309,12 +822,10 @@ private fun EditorialCurvoPlayerLayout(
                 }
             }
 
-            WaveformVisualizer(
+            TimelineScrubber(
                 progress = progress,
-                songSeed = song.id,
-                barCount = 32,
-                activeColor = curvoAccent,
-                inactiveColor = Color.White.copy(alpha = 0.25f),
+                fillColor = curvoAccent,
+                trackColor = Color.White.copy(alpha = 0.25f),
                 onSeek = onSeek,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1656,7 +1167,7 @@ private fun ViniloEstudioPlayerLayout(
                         .background(Color.White.copy(alpha = 0.12f))
                 ) {
                     Icon(
-                        imageVector = Icons.Default.AutoAwesome,
+                        imageVector = Icons.Outlined.Palette,
                         contentDescription = "Cambiar estilo visual",
                         tint = Color.White,
                         modifier = Modifier.size(18.dp)
@@ -1913,7 +1424,7 @@ private fun RelojAmbientePlayerLayout(
         }
     }
     val dayLabel = remember(currentTimeMillis / 60_000L) {
-        val sdf = java.text.SimpleDateFormat("EEE dd", java.util.Locale("es", "ES"))
+        val sdf = java.text.SimpleDateFormat("EEE dd", java.util.Locale.forLanguageTag("es-ES"))
         sdf.format(java.util.Date(currentTimeMillis)).replace(".", "").lowercase()
     }
     val hourStr = remember(currentTimeMillis / 1000L) {
@@ -2011,7 +1522,7 @@ private fun RelojAmbientePlayerLayout(
                             .background(Color.Black.copy(alpha = 0.42f))
                     ) {
                         Icon(
-                            imageVector = Icons.Default.AutoAwesome,
+                            imageVector = Icons.Outlined.Palette,
                             contentDescription = "Cambiar estilo visual",
                             tint = Color.White,
                             modifier = Modifier.size(17.dp)
@@ -2780,12 +2291,10 @@ fun LyricsScreen(
                     val lyricsAccent = MaterialTheme.colorScheme.primary
                     val onLyricsAccent = MaterialTheme.colorScheme.onPrimary
 
-                    WaveformVisualizer(
+                    TimelineScrubber(
                         progress = progress,
-                        songSeed = song.id,
-                        barCount = 40,
-                        activeColor = lyricsAccent,
-                        inactiveColor = onFgMuted.copy(alpha = 0.28f),
+                        fillColor = lyricsAccent,
+                        trackColor = onFgMuted.copy(alpha = 0.28f),
                         onSeek = {
                             notifyUserInteraction()
                             onSeek(it)
@@ -3067,7 +2576,7 @@ fun QueueScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${song.artist} • ${formatDuration(song.durationSeconds)}",
+                        text = song.artistAndLength(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

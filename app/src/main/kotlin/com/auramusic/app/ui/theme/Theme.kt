@@ -5,6 +5,9 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -32,6 +35,18 @@ fun AccentColor.toColor(isDark: Boolean = false): Color = when (this) {
     AccentColor.GRAPHITE -> if (isDark) AuraGraphiteDark else AuraGraphiteLight
 }
 
+/**
+ * Radios contenidos: las portadas y superficies se leen como objetos físicos
+ * (fundas, etiquetas), no como burbujas.
+ */
+val AuraShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp)
+)
+
 @Composable
 fun AuraMusicTheme(
     appTheme: AppTheme = AppTheme.DARK,
@@ -47,7 +62,7 @@ fun AuraMusicTheme(
 
     val primaryColor = accentColor.toColor(isDark = isDark)
     val onPrimaryColor = if (primaryColor.luminance() > 0.36f) {
-        Color(0xFF090B0F)
+        Color(0xFF12110F)
     } else {
         Color.White
     }
@@ -89,7 +104,9 @@ fun AuraMusicTheme(
             surfaceContainerHighest = surfSubtle,
             surfaceVariant = surfSubtle,
             onSurfaceVariant = textSecondary,
-            outline = DarkBorder
+            outline = DarkBorder,
+            outlineVariant = DarkBorder,
+            scrim = Color(0xCC000000)
         )
     } else {
         lightColorScheme(
@@ -106,7 +123,8 @@ fun AuraMusicTheme(
             surfaceContainerHighest = surfSubtle,
             surfaceVariant = surfSubtle,
             onSurfaceVariant = textSecondary,
-            outline = LightBorder
+            outline = LightBorder,
+            outlineVariant = LightBorder
         )
     }
 
@@ -129,7 +147,11 @@ fun AuraMusicTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colorScheme) {
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = AuraTypography,
+        shapes = AuraShapes
+    ) {
         CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
             content()
         }

@@ -53,18 +53,18 @@ enum class AppTheme(val title: String, val subtitle: String) {
 }
 
 enum class AccentColor(val hex: Long, val displayName: String) {
-    VIOLET(0xFF8B5CF6, "Violeta Eléctrico"),
-    GOLD(0xFFF5A623, "Ámbar AURA"),
-    CYAN(0xFF38BDF8, "Cian Hi-Fi"),
-    BLUE(0xFF3B82F6, "Azul Eléctrico"),
-    TEAL(0xFF1DB954, "Verde Esmeralda"),
-    ORANGE(0xFFF97316, "Naranja Solar"),
-    CRIMSON(0xFFE11D48, "Rojo Carmesí"),
-    SAKURA(0xFFEC4899, "Rosa Sakura"),
-    LAVENDER(0xFFA855F7, "Lavanda"),
-    LIME(0xFF84CC16, "Lima Neón"),
-    COPPER(0xFFD97706, "Ámbar Cobre"),
-    GRAPHITE(0xFF475569, "Plata / Grafito")
+    VIOLET(0xFF9D8CF5, "Violeta"),
+    GOLD(0xFFE9B04C, "Ámbar AURA"),
+    CYAN(0xFF67C3D6, "Cian"),
+    BLUE(0xFF6B95EE, "Azul"),
+    TEAL(0xFF4CC38A, "Verde"),
+    ORANGE(0xFFEF7A43, "Naranja"),
+    CRIMSON(0xFFE5534B, "Rojo"),
+    SAKURA(0xFFEE93B5, "Rosa"),
+    LAVENDER(0xFFC3A0EA, "Lavanda"),
+    LIME(0xFFB9D14A, "Lima"),
+    COPPER(0xFFC98A5E, "Cobre"),
+    GRAPHITE(0xFFBDB6A9, "Grafito")
 }
 
 enum class AudioQualityOption {
