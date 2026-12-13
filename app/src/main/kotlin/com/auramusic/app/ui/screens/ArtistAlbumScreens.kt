@@ -135,6 +135,8 @@ fun ArtistScreen(
 
     val artistMeta = remember(artist.name, artist.bio) {
         getRichArtistMetadata(artist.name, artist.bio)
+            // Las cifras de esta ficha estaban escritas a mano: sin fuente real no se muestran
+            .copy(monthlyListeners = "", monthlyListenersNumber = "", totalPlays = "", followers = "")
     }
 
     val effectiveRelated = remember(artist.relatedArtists, artistMeta.relatedArtists) {
@@ -178,9 +180,11 @@ fun ArtistScreen(
     val listenersLabel = remember(artist.monthlyListeners, artistMeta.monthlyListeners) {
         val raw = artist.monthlyListeners.orEmpty()
         when {
-            raw.isBlank() -> artistMeta.monthlyListeners
-            raw.contains("oyentes", true) || raw.contains("suscriptores", true) -> raw
-            else -> "$raw oyentes mensuales"
+            // Sin dato real de YouTube no se muestra ninguna cifra
+            raw.isBlank() -> ""
+            raw.contains("oyentes", true) || raw.contains("suscriptores", true) ||
+                raw.contains("usuarios", true) || raw.contains("mensuales", true) -> raw
+            else -> "$raw suscriptores"
         }
     }
 

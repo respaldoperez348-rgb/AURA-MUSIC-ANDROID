@@ -481,6 +481,11 @@ class PlayerManager(
                 }
             }
 
+            // Los errores de stream se gestionan aquí (reintentos con otra fuente y aviso propio).
+            // Si se pasaran al sistema, Android mostraría "error del reproductor" en la notificación
+            // y la pantalla de bloqueo por cada intento fallido, aunque la canción acabe sonando.
+            override fun getPlayerError(): PlaybackException? = null
+
             override fun isPlaying(): Boolean = activePlayer?.isPlaying ?: false
             override fun getPlaybackState(): Int = activePlayer?.playbackState ?: Player.STATE_IDLE
             override fun getPlayWhenReady(): Boolean = activePlayer?.playWhenReady ?: false

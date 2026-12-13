@@ -501,15 +501,18 @@ fun AuraMusicApp() {
                                                     isSearching = true
                                                     val songsDeferred = launch {
                                                         val songs = repository.searchSongs(query)
-                                                        if (songs.isNotEmpty()) searchResults = songs
+                                                        // Siempre reemplazar: si llega vacío no deben quedar resultados de otra búsqueda
+                                                        searchResults = songs
                                                     }
                                                     val artistsDeferred = launch {
                                                         val artists = repository.searchArtists(query)
-                                                        if (artists.isNotEmpty()) searchArtists = artists
+                                                        // Siempre reemplazar: si llega vacío no deben quedar resultados de otra búsqueda
+                                                        searchArtists = artists
                                                     }
                                                     val albumsDeferred = launch {
                                                         val albums = repository.searchAlbums(query)
-                                                        if (albums.isNotEmpty()) searchAlbums = albums
+                                                        // Siempre reemplazar: si llega vacío no deben quedar resultados de otra búsqueda
+                                                        searchAlbums = albums
                                                     }
                                                     songsDeferred.join()
                                                     artistsDeferred.join()

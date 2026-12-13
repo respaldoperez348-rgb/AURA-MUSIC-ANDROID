@@ -54,6 +54,8 @@ dependencies {
 
     // Media3
     implementation(libs.media3)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.language.id)
     implementation(libs.media3.okhttp)
     implementation(libs.media3.session)
 

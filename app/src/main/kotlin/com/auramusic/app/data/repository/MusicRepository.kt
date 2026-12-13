@@ -178,122 +178,102 @@ class MusicRepository(
             Artist(
                 id = "UClYV6hHlupm_S_ObS1W-DYw",
                 name = "The Weeknd",
-                thumbnailUrl = "https://lh3.googleusercontent.com/U-SAmNOu4TynE818gLCfKsuHZ0U5YNEtO9mrjSI9WCCKERs98LzrCal5kajBBTQNwdcisoB2Bn-pHp4=w544-h544-p-l90-rj",
-                monthlyListeners = "115,4 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/U-SAmNOu4TynE818gLCfKsuHZ0U5YNEtO9mrjSI9WCCKERs98LzrCal5kajBBTQNwdcisoB2Bn-pHp4=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCiY3z8HAGD6BlSNKVn2kSvQ",
                 name = "Bad Bunny",
-                thumbnailUrl = "https://yt3.googleusercontent.com/ploU_4iWpDoJlX3FOlwwd_yQcex0I8A0_665lePXAEBbNp1zn5g42eNwg5Q7lvYc2mG2--UNIYcIhww=w544-h544-p-l90-rj",
-                monthlyListeners = "84,2 M"
+                thumbnailUrl = "https://yt3.googleusercontent.com/ploU_4iWpDoJlX3FOlwwd_yQcex0I8A0_665lePXAEBbNp1zn5g42eNwg5Q7lvYc2mG2--UNIYcIhww=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCRr1xG_2WIDs18a6cIiCxeA",
                 name = "Daft Punk",
-                thumbnailUrl = "https://lh3.googleusercontent.com/qLhu6Py_4_xoBsoubKQsXlhOQGqU9YU1ZRAbFusF0LlrPkXbbpu7bEh-k_ZtE4JwLgubvucAQqcK1hRk=w544-h544-p-l90-rj",
-                monthlyListeners = "32,8 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/qLhu6Py_4_xoBsoubKQsXlhOQGqU9YU1ZRAbFusF0LlrPkXbbpu7bEh-k_ZtE4JwLgubvucAQqcK1hRk=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCzVb0SIXp9q9PeKCcFjsBtA",
                 name = "Dua Lipa",
-                thumbnailUrl = "https://lh3.googleusercontent.com/aFx8s1fTuelgxONGbezmTG0EKR8r82uB5H-Q6ZJtssyCWLJWF8GfZNr4tHo84sXdFCPBKrA4R6zXOss=w544-h544-p-l90-rj",
-                monthlyListeners = "72,1 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/aFx8s1fTuelgxONGbezmTG0EKR8r82uB5H-Q6ZJtssyCWLJWF8GfZNr4tHo84sXdFCPBKrA4R6zXOss=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCeYz6rzUGhVwqxRM37FUo8w",
                 name = "Rosalía",
-                thumbnailUrl = "https://lh3.googleusercontent.com/gYQfHNwupieC5fsiFqa9P4bjogcTgDg2ChBB_9CnsYbaGy0ZsXgZ8zBufXmcy1zjggMB8poaof2PMA=w544-h544-p-l90-rj",
-                monthlyListeners = "41,5 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/gYQfHNwupieC5fsiFqa9P4bjogcTgDg2ChBB_9CnsYbaGy0ZsXgZ8zBufXmcy1zjggMB8poaof2PMA=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCONiUl5u7y2bMaVZJcuRDEQ",
                 name = "Bizarrap",
-                thumbnailUrl = "https://yt3.googleusercontent.com/vEkJjs-EZmAYP3ukHzky6kLxLaA1dGuGGUDvJcNQXHBaAXp4xajwptJlT20BXl-qsx18EcQLqJWiUCQ=w544-h544-p-l90-rj",
-                monthlyListeners = "46,9 M"
+                thumbnailUrl = "https://yt3.googleusercontent.com/vEkJjs-EZmAYP3ukHzky6kLxLaA1dGuGGUDvJcNQXHBaAXp4xajwptJlT20BXl-qsx18EcQLqJWiUCQ=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCf_gP4AMRSgAfyzbkeS9k4g",
                 name = "Travis Scott",
-                thumbnailUrl = "https://yt3.googleusercontent.com/r9k_FpAswxhQnl_cudiaT2ocWFccR6SzEFXgZ9a12iR5eDPSILlIL2EQewyQ-yYSt1JFyH1pqnoBXxs=w544-h544-p-l90-rj",
-                monthlyListeners = "68,7 M"
+                thumbnailUrl = "https://yt3.googleusercontent.com/r9k_FpAswxhQnl_cudiaT2ocWFccR6SzEFXgZ9a12iR5eDPSILlIL2EQewyQ-yYSt1JFyH1pqnoBXxs=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCNIV5B_aJnLrKDSnW_MOmcQ",
                 name = "Gorillaz",
-                thumbnailUrl = "https://lh3.googleusercontent.com/MQ8sTeoDhSNyEItlabM-Bl1kFgCa4r1Rog38K8nokZ8vAIAgoN0omxEk5G6lXBj5azaaUZAvH7xhuRA=w544-h544-p-l90-rj",
-                monthlyListeners = "35,6 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/MQ8sTeoDhSNyEItlabM-Bl1kFgCa4r1Rog38K8nokZ8vAIAgoN0omxEk5G6lXBj5azaaUZAvH7xhuRA=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCprAFmT0C6O4X0ToEXpeFTQ",
                 name = "Kendrick Lamar",
-                thumbnailUrl = "https://yt3.googleusercontent.com/uB8Magh99SvDyT_mcDYeNYxlVZ_F9WN-cJtAFMHw_Q-_N_8y5-uZiay8-EZSKKloNoWxymBzVehSF4PN=w544-h544-p-l90-rj",
-                monthlyListeners = "79,3 M"
+                thumbnailUrl = "https://yt3.googleusercontent.com/uB8Magh99SvDyT_mcDYeNYxlVZ_F9WN-cJtAFMHw_Q-_N_8y5-uZiay8-EZSKKloNoWxymBzVehSF4PN=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCIaFw5VBEK8qaW6nRpx_qnw",
                 name = "Coldplay",
-                thumbnailUrl = "https://lh3.googleusercontent.com/IOKuXtp8PCQ_Fc-vaRKm3sKIXBxFV51gZheLTH5br-YGnWHFQf_Jywcuk7wbprYRoEbQyS_XZY6-nMJX=w544-h544-p-l90-rj",
-                monthlyListeners = "88,1 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/IOKuXtp8PCQ_Fc-vaRKm3sKIXBxFV51gZheLTH5br-YGnWHFQf_Jywcuk7wbprYRoEbQyS_XZY6-nMJX=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCedvOgsKFzcK3hA5taf3KoQ",
                 name = "Eminem",
-                thumbnailUrl = "https://lh3.googleusercontent.com/JFI6JZrS-Lco4UdpqDfHY5Wgwy51VXWxmNdI7bCBU5CDlIpN6WWyisZ7MGlpjbrxEGYMFpsqoR_UwcE=w544-h544-p-l90-rj",
-                monthlyListeners = "77,9 M"
+                thumbnailUrl = "https://lh3.googleusercontent.com/JFI6JZrS-Lco4UdpqDfHY5Wgwy51VXWxmNdI7bCBU5CDlIpN6WWyisZ7MGlpjbrxEGYMFpsqoR_UwcE=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCEPYn7xbzvQwL9C21evFGDg",
                 name = "Trueno",
-                thumbnailUrl = "https://yt3.googleusercontent.com/HupoNCBrq4WWflprOMqHDPxE9VSf8cGeSNmS8DZPlJQxGtj1Jju8rZf_HGPLk2d2_w1SZK-JwmTwew=w544-h544-p-l90-rj",
-                monthlyListeners = "24,2 M"
+                thumbnailUrl = "https://yt3.googleusercontent.com/HupoNCBrq4WWflprOMqHDPxE9VSf8cGeSNmS8DZPlJQxGtj1Jju8rZf_HGPLk2d2_w1SZK-JwmTwew=w544-h544-p-l90-rj"
             ),
             Artist(
                 id = "UCz1GPotHecuLngiLuY739QQ",
                 name = "Karol G",
-                thumbnailUrl = "https://i.ytimg.com/vi/5g2hT4GmAGU/hqdefault.jpg",
-                monthlyListeners = "65,4 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/5g2hT4GmAGU/hqdefault.jpg"
             ),
             Artist(
                 id = "UCoMlNw7o21I7LqL4OsjSYAg",
                 name = "Feid",
-                thumbnailUrl = "https://i.ytimg.com/vi/saGYMhApaH8/hqdefault.jpg",
-                monthlyListeners = "58,1 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/saGYMhApaH8/hqdefault.jpg"
             ),
             Artist(
                 id = "UCv5OAW45h67CJEY6kJ2f7zw",
                 name = "Quevedo",
-                thumbnailUrl = "https://i.ytimg.com/vi/A_g3lMcWVy0/hqdefault.jpg",
-                monthlyListeners = "42,8 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/A_g3lMcWVy0/hqdefault.jpg"
             ),
             Artist(
                 id = "UCi2G6c1a2Qv8U1X-8tH4gRg",
                 name = "Billie Eilish",
-                thumbnailUrl = "https://i.ytimg.com/vi/V9PVRfjEBTI/hqdefault.jpg",
-                monthlyListeners = "96,3 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/V9PVRfjEBTI/hqdefault.jpg"
             ),
             Artist(
                 id = "UCoUM-UJ7rirJYP8CQ0EIaHA",
                 name = "Bruno Mars",
-                thumbnailUrl = "https://i.ytimg.com/vi/kPa7bsKwL-c/hqdefault.jpg",
-                monthlyListeners = "108,7 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/kPa7bsKwL-c/hqdefault.jpg"
             ),
             Artist(
                 id = "UC_Av98lDjf5KvFib5elhpYg",
                 name = "Rauw Alejandro",
-                thumbnailUrl = "https://i.ytimg.com/vi/lZiaYpD9ZrI/hqdefault.jpg",
-                monthlyListeners = "54,6 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/lZiaYpD9ZrI/hqdefault.jpg"
             ),
             Artist(
                 id = "UCYLNGLIzMhRTi6ZOLjAPSmw",
                 name = "Shakira",
-                thumbnailUrl = "https://i.ytimg.com/vi/CocEMWdc7Ck/hqdefault.jpg",
-                monthlyListeners = "69,2 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/CocEMWdc7Ck/hqdefault.jpg"
             ),
             Artist(
                 id = "UCzrM_0p8v23K25xb7K02zCQ",
                 name = "Peso Pluma",
-                thumbnailUrl = "https://i.ytimg.com/vi/lZiaYpD9ZrI/hqdefault.jpg",
-                monthlyListeners = "51,9 M"
+                thumbnailUrl = "https://i.ytimg.com/vi/lZiaYpD9ZrI/hqdefault.jpg"
             )
         )
 
@@ -340,8 +320,7 @@ class MusicRepository(
                     map[key] = Artist(
                         id = song.artistId ?: "artist_${primaryName.replace(" ", "_")}",
                         name = primaryName,
-                        thumbnailUrl = song.thumbnailUrl,
-                        monthlyListeners = "${(18..75).random()},${(1..9).random()} M"
+                        thumbnailUrl = song.thumbnailUrl
                     )
                 }
             }
@@ -495,6 +474,8 @@ class MusicRepository(
         searchCache[effectiveQuery.lowercase()]?.let { return@withContext it }
 
         val combined = LinkedHashMap<String, Song>()
+        // Resultados generales (vídeos, directos, covers): van después de las canciones oficiales
+        val generalResults = mutableListOf<Song>()
 
         // 1. Direct WEB_REMIX search (como en AURA-MUSIC-ANDROID)
         try {
@@ -511,9 +492,7 @@ class MusicRepository(
             httpClient.newCall(req).execute().use { resp ->
                 val rawBody = resp.body?.string()
                 if (!rawBody.isNullOrBlank()) {
-                    parseWebRemixSearchSongs(rawBody).forEach { song ->
-                        combined[song.id] = song
-                    }
+                    generalResults += parseWebRemixSearchSongs(rawBody)
                 }
             }
         } catch (e: Exception) {
@@ -522,7 +501,9 @@ class MusicRepository(
 
         // 2. Complemento con Innertube FILTER_SONG
         try {
-            val result = YouTube.search(effectiveQuery, YouTube.SearchFilter.FILTER_SONG).getOrNull()
+            val result = YouTube.search(effectiveQuery, YouTube.SearchFilter.FILTER_SONG)
+                .onFailure { Timber.w(it, "Innertube FILTER_SONG falló para: $effectiveQuery") }
+                .getOrNull()
             result?.items?.filterIsInstance<SongItem>()?.forEach { songItem ->
                 if (!combined.containsKey(songItem.id)) {
                     val cover = normalizeCover(songItem.thumbnail.resize(544, 544), songItem.id)
@@ -542,12 +523,21 @@ class MusicRepository(
             Timber.w(e, "Error en Innertube FILTER_SONG")
         }
 
+        generalResults.forEach { song -> combined.putIfAbsent(song.id, song) }
         val finalResults = combined.values.toList()
         if (finalResults.isNotEmpty()) {
             searchCache[effectiveQuery.lowercase()] = finalResults
         }
         finalResults
     }
+
+    /** Tipo de página que YouTube asigna al destino (artista, perfil de usuario, álbum…). */
+    private fun musicPageType(navigationEndpoint: JSONObject): String? =
+        navigationEndpoint.optJSONObject("browseEndpoint")
+            ?.optJSONObject("browseEndpointContextSupportedConfigs")
+            ?.optJSONObject("browseEndpointContextMusicConfig")
+            ?.optString("pageType")
+            ?.takeIf { it.isNotBlank() }
 
     suspend fun searchArtists(query: String): List<Artist> = withContext(Dispatchers.IO) {
         val trimmed = query.trim()
@@ -584,7 +574,7 @@ class MusicRepository(
                 val summary = summaryDeferred.await()
                 val filter = filterDeferred.await()
 
-                summary?.summaries?.flatMap { it.items }?.filterIsInstance<ArtistItem>()?.forEach { item ->
+                summary?.summaries?.flatMap { it.items }?.filterIsInstance<ArtistItem>()?.filterNot { it.isProfile }?.forEach { item ->
                     if (!foundArtists.containsKey(item.id)) {
                         foundArtists[item.id] = Artist(
                             id = item.id,
@@ -595,7 +585,7 @@ class MusicRepository(
                     }
                 }
 
-                filter?.items?.filterIsInstance<ArtistItem>()?.forEach { item ->
+                filter?.items?.filterIsInstance<ArtistItem>()?.filterNot { it.isProfile }?.forEach { item ->
                     if (!foundArtists.containsKey(item.id)) {
                         foundArtists[item.id] = Artist(
                             id = item.id,
@@ -705,8 +695,14 @@ class MusicRepository(
                         } else ""
                         val heroUrl = normalizeCover(rawHero, "").ifBlank { fallbackArtist?.thumbnailUrl.orEmpty() }
 
+                        // Dato real de YouTube: usuarios mensuales; si no viene, los suscriptores del canal
+                        val monthlyAudience = header?.optJSONObject("monthlyListenerCount")?.optJSONArray("runs")
+                            ?.optJSONObject(0)?.optString("text")?.takeIf { it.isNotBlank() }
                         val subButton = header?.optJSONObject("subscriptionButton")?.optJSONObject("subscribeButtonRenderer")
-                        val subscribers = subButton?.optJSONObject("subscriberCountText")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text")
+                        val subscriberCount = subButton?.optJSONObject("subscriberCountText")?.optJSONArray("runs")
+                            ?.optJSONObject(0)?.optString("text")?.takeIf { it.isNotBlank() }
+                        val subscribers = monthlyAudience
+                            ?: subscriberCount?.let { "$it suscriptores" }
                             ?: fallbackArtist?.monthlyListeners
 
                         val contents = root.optJSONObject("contents")
@@ -724,7 +720,7 @@ class MusicRepository(
                             for (i in 0 until contents.length()) {
                                 val sec = contents.optJSONObject(i) ?: continue
 
-                                val shelf = sec.optJSONObject("musicShelfRenderer")
+                                val shelf = sec.optJSONObject("musicShelfRenderer") ?: sec.optJSONObject("itemSectionRenderer") // YouTube ya envía cada resultado en su propio itemSectionRenderer
                                 if (shelf != null) {
                                     val items = shelf.optJSONArray("contents") ?: continue
                                     for (j in 0 until items.length()) {
@@ -793,8 +789,9 @@ class MusicRepository(
                             }
                         }
 
+                        // Completar con búsqueda solo con canciones de este artista, no de otros que lo mencionan
                         val extraTracks = if (topTracks.size < 18) {
-                            searchSongs("$resolvedName Top Hits")
+                            searchSongs("$resolvedName Top Hits").filter { it.artist.contains(resolvedName, ignoreCase = true) }
                         } else emptyList()
                         val finalTracks = (topTracks + extraTracks).distinctBy { it.id }
                         val finalAlbums = albums.ifEmpty { searchAlbums(resolvedName) }
@@ -803,7 +800,7 @@ class MusicRepository(
                             id = browseId,
                             name = resolvedName,
                             thumbnailUrl = heroUrl.ifBlank { finalTracks.firstOrNull()?.thumbnailUrl.orEmpty() },
-                            monthlyListeners = subscribers ?: fallbackArtist?.monthlyListeners ?: "45,2 M",
+                            monthlyListeners = subscribers,
                             bio = bio,
                             topSongs = finalTracks,
                             albums = finalAlbums,
@@ -815,14 +812,16 @@ class MusicRepository(
             }
 
             // Fallback por búsqueda directa
-            val tracks = searchSongs(artistDisplayName)
+            val tracks = searchSongs(artistDisplayName).let { found ->
+                found.filter { it.artist.contains(artistDisplayName, ignoreCase = true) }.ifEmpty { found }
+            }
             val albums = searchAlbums(artistDisplayName)
             Artist(
                 id = browseId,
                 name = artistDisplayName,
                 thumbnailUrl = fallbackArtist?.thumbnailUrl?.takeIf { it.isNotBlank() }
                     ?: tracks.firstOrNull()?.thumbnailUrl.orEmpty(),
-                monthlyListeners = fallbackArtist?.monthlyListeners ?: "38,5 M",
+                monthlyListeners = fallbackArtist?.monthlyListeners,
                 topSongs = tracks,
                 albums = albums
             )
@@ -1532,7 +1531,7 @@ class MusicRepository(
                     }
                 }
 
-                val shelf = sec.optJSONObject("musicShelfRenderer")
+                val shelf = sec.optJSONObject("musicShelfRenderer") ?: sec.optJSONObject("itemSectionRenderer") // YouTube ya envía cada resultado en su propio itemSectionRenderer
                 if (shelf != null) {
                     val contents = shelf.optJSONArray("contents") ?: continue
                     for (k in 0 until contents.length()) {
@@ -1579,7 +1578,8 @@ class MusicRepository(
                         cardThumbs.getJSONObject(cardThumbs.length() - 1).optString("url")
                     } else ""
 
-                    if (cardTitle.isNotBlank() && (browseId.startsWith("UC") || subText.contains("Artista", true) || subText.contains("Artist", true))) {
+                    val cardPageType = titleRuns?.optJSONObject(0)?.optJSONObject("navigationEndpoint")?.let { musicPageType(it) }
+                    if (cardTitle.isNotBlank() && cardPageType == "MUSIC_PAGE_TYPE_ARTIST") {
                         artists.add(
                             Artist(
                                 id = browseId.ifBlank { "artist_$cardTitle" },
@@ -1590,7 +1590,7 @@ class MusicRepository(
                     }
                 }
 
-                val shelf = sec.optJSONObject("musicShelfRenderer")
+                val shelf = sec.optJSONObject("musicShelfRenderer") ?: sec.optJSONObject("itemSectionRenderer") // YouTube ya envía cada resultado en su propio itemSectionRenderer
                 if (shelf != null) {
                     val contents = shelf.optJSONArray("contents") ?: continue
                     for (k in 0 until contents.length()) {
@@ -1605,7 +1605,9 @@ class MusicRepository(
                             (0 until subRuns.length()).joinToString("") { subRuns.getJSONObject(it).optString("text") }
                         } else ""
                         val browseId = col.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId").orEmpty()
-                        if (title.isNotBlank() && (browseId.startsWith("UC") || subText.contains("Artista", true) || subText.contains("Artist", true))) {
+                        // Los perfiles de usuarios también tienen ID de canal (UC…): solo vale lo que YouTube marca como artista
+                        val isArtist = col.optJSONObject("navigationEndpoint")?.let { musicPageType(it) } == "MUSIC_PAGE_TYPE_ARTIST"
+                        if (title.isNotBlank() && isArtist) {
                             val thumbs = col.optJSONObject("thumbnail")?.optJSONObject("musicThumbnailRenderer")
                                 ?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
                             val rawCover = if (thumbs != null && thumbs.length() > 0) {

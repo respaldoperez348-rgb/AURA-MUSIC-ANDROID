@@ -4,6 +4,7 @@ import com.metrolist.innertube.models.Album
 import com.metrolist.innertube.models.AlbumItem
 import com.metrolist.innertube.models.Artist
 import com.metrolist.innertube.models.ArtistItem
+import com.metrolist.innertube.models.BrowseEndpoint.BrowseEndpointContextSupportedConfigs.BrowseEndpointContextMusicConfig.Companion.MUSIC_PAGE_TYPE_ALBUM
 import com.metrolist.innertube.models.BrowseEndpoint.BrowseEndpointContextSupportedConfigs.BrowseEndpointContextMusicConfig.Companion.MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE
 import com.metrolist.innertube.models.EpisodeItem
 import com.metrolist.innertube.models.MusicResponsiveListItemRenderer
@@ -11,6 +12,7 @@ import com.metrolist.innertube.models.PlaylistItem
 import com.metrolist.innertube.models.PodcastItem
 import com.metrolist.innertube.models.SongItem
 import com.metrolist.innertube.models.YTItem
+import com.metrolist.innertube.models.Run
 import com.metrolist.innertube.models.splitBySeparator
 import com.metrolist.innertube.utils.parseTime
 
@@ -20,6 +22,25 @@ data class SearchResult(
 )
 
 object SearchPage {
+    /**
+     * Artistas sin canal propio en YouTube Music llegan como texto sin enlace.
+     * YouTube los coloca justo antes del álbum enlazado («artista • álbum • duración»),
+     * así que solo se usa ese grupo: no depende del idioma de las etiquetas.
+     */
+    private fun unlinkedArtists(secondaryLine: List<List<Run>>): List<Artist> {
+        val albumIndex = secondaryLine.indexOfFirst { group ->
+            group.any {
+                it.navigationEndpoint?.browseEndpoint?.browseEndpointContextSupportedConfigs
+                    ?.browseEndpointContextMusicConfig?.pageType == MUSIC_PAGE_TYPE_ALBUM
+            }
+        }
+        if (albumIndex < 1) return emptyList()
+        val group = secondaryLine[albumIndex - 1]
+        if (group.any { it.navigationEndpoint != null }) return emptyList()
+        val name = group.joinToString("") { it.text }.trim()
+        return if (name.isEmpty()) emptyList() else listOf(Artist(name, null))
+    }
+
     fun toYTItem(
         renderer: MusicResponsiveListItemRenderer,
         fallbackArtists: List<Artist> = emptyList(),
@@ -119,7 +140,9 @@ object SearchPage {
                 val metadataRuns = renderer.flexColumns
                     .drop(1)
                     .flatMap { it.musicResponsiveListItemFlexColumnRenderer.text?.runs.orEmpty() }
-                val artists = PageHelper.extractArtists(metadataRuns).ifEmpty { fallbackArtists }
+                val artists = PageHelper.extractArtists(metadataRuns)
+                    .ifEmpty { fallbackArtists }
+                    .ifEmpty { unlinkedArtists(secondaryLine) }
                 val albumRun = PageHelper.extractRuns(renderer.flexColumns, "MUSIC_PAGE_TYPE_ALBUM").firstOrNull()
 
                 SongItem(

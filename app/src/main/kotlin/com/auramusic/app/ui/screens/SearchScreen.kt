@@ -4,6 +4,10 @@ import com.auramusic.app.utils.artistAndLength
 import com.auramusic.app.i18n.LocalAuraStrings
 import com.auramusic.app.ui.components.Eyebrow
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -199,7 +203,9 @@ fun SearchScreen(
         )
     }
 
+    val keyboard = LocalSoftwareKeyboardController.current
     val triggerQuery: (String) -> Unit = { newQuery ->
+        keyboard?.hide()
         query = newQuery
         showSuggestions = false
         onSearch(newQuery)
@@ -293,6 +299,11 @@ fun SearchScreen(
                     }
                 },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    keyboard?.hide()
+                    showSuggestions = false
+                }),
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -636,6 +647,26 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(color = primaryColor)
+                    }
+                }
+            } else if (songs.isEmpty() && artists.isEmpty() && albums.isEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 40.dp)
+                    ) {
+                        Text(
+                            text = "Sin resultados para «$query»",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Revisa la conexión a internet o prueba con otras palabras.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

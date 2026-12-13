@@ -1,5 +1,9 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.utils.LyricsTranslator
+import com.auramusic.app.ui.theme.MonoLabel
+import androidx.compose.material.icons.filled.Translate
+
 import com.auramusic.app.utils.artistAndLength
 import android.graphics.RenderEffect
 import android.graphics.Shader
@@ -1940,6 +1944,20 @@ fun LyricsScreen(
         isLoading = false
     }
 
+    // Traducción al español: la preferencia se recuerda entre canciones y sesiones
+    val lyricsPrefs = remember { context.getSharedPreferences("aura_lyrics", android.content.Context.MODE_PRIVATE) }
+    var translateEnabled by remember { mutableStateOf(lyricsPrefs.getBoolean("translate_to_es", false)) }
+    var translation by remember(song.id) { mutableStateOf<LyricsTranslator.Result?>(null) }
+    var isTranslating by remember(song.id) { mutableStateOf(false) }
+    LaunchedEffect(lyrics, translateEnabled) {
+        if (!translateEnabled || lyrics.isEmpty()) return@LaunchedEffect
+        isTranslating = true
+        translation = LyricsTranslator.translate(song.id, lyrics.map { it.text })
+        isTranslating = false
+    }
+    val translatedLines = (translation as? LyricsTranslator.Result.Translated)
+        ?.lines?.takeIf { translateEnabled && it.size == lyrics.size }
+
     val currentPosMs = playbackState.currentPositionMs + playbackState.lyricsOffsetMs
     val activeIndex = remember(lyrics, currentPosMs) {
         if (lyrics.isEmpty()) -1
@@ -2068,6 +2086,21 @@ fun LyricsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = {
+                            translateEnabled = !translateEnabled
+                            lyricsPrefs.edit().putBoolean("translate_to_es", translateEnabled).apply()
+                            notifyUserInteraction()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Translate,
+                            contentDescription = if (translateEnabled) "Quitar traducción" else "Traducir al español",
+                            tint = if (translateEnabled) MaterialTheme.colorScheme.primary else onFg.copy(alpha = 0.85f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
                             if (lyrics.isNotEmpty()) {
                                 val startIdx = activeIndex.coerceAtLeast(0)
                                 val snippet = lyrics.subList(
@@ -2104,6 +2137,26 @@ fun LyricsScreen(
                         )
                     }
                 }
+            }
+
+            // Estado de la traducción: solo se muestra cuando hay algo que decir
+            val translationNotice = when {
+                !translateEnabled || lyrics.isEmpty() -> null
+                isTranslating -> "Traduciendo al español…"
+                translation is LyricsTranslator.Result.AlreadySpanish -> "La letra ya está en español"
+                translation is LyricsTranslator.Result.Failed -> (translation as LyricsTranslator.Result.Failed).reason
+                else -> null
+            }
+            if (translationNotice != null) {
+                Text(
+                    text = translationNotice,
+                    style = MonoLabel,
+                    color = onFgMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -2241,6 +2294,21 @@ fun LyricsScreen(
                                         },
                                         textAlign = TextAlign.Center
                                     )
+
+                                    val translatedLine = translatedLines?.getOrNull(idx)
+                                    if (!translatedLine.isNullOrBlank() && !translatedLine.equals(line.text.trim(), ignoreCase = true)) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = translatedLine,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                                                fontSize = if (isActive) 17.sp else 14.sp,
+                                                lineHeight = if (isActive) 22.sp else 19.sp
+                                            ),
+                                            color = if (isActive) onFg.copy(alpha = 0.78f) else onFgMuted.copy(alpha = 0.8f),
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
 
                                     if (isActive && isInterlude) {
                                         Spacer(modifier = Modifier.height(10.dp))
