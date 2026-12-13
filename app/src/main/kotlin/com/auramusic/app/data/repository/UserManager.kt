@@ -14,6 +14,9 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -34,6 +37,7 @@ import com.auramusic.app.data.models.Song
 import com.auramusic.app.data.models.UserSettings
 import com.auramusic.app.i18n.AppLanguage
 import kotlinx.coroutines.CoroutineScope
+import timber.log.Timber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -163,6 +167,8 @@ class UserManager(private val context: Context) {
     companion object {
         private const val DOWNLOAD_PROGRESS_CHANNEL_ID = "aura_downloads_progress_v2"
         private const val DOWNLOAD_COMPLETE_CHANNEL_ID = "aura_downloads_complete_sound_v3"
+        private const val ALERTS_CHANNEL_ID = "aura_alerts"
+        private const val ALERT_NOTIFICATION_ID = 4100
     }
 
     private val KEY_USER_NAME = stringPreferencesKey("user_name")
@@ -373,7 +379,28 @@ class UserManager(private val context: Context) {
         }
     }
 
-    fun showToast(message: String) {
+    /** Cuándo un aviso de la app debe llegar también al panel de notificaciones del teléfono. */
+    enum class PhoneNotice {
+        /** Solo si la app no está a la vista (si no, el aviso se perdería). */
+        WHEN_HIDDEN,
+        /** Siempre: avisos importantes que conviene poder consultar después. */
+        ALWAYS,
+        /** Nunca: ya existe una notificación propia (p. ej. descargas). */
+        NEVER
+    }
+
+    private val isAppVisible: Boolean
+        get() = runCatching {
+            ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        }.getOrDefault(true)
+
+    fun showToast(message: String, phoneNotice: PhoneNotice = PhoneNotice.WHEN_HIDDEN) {
+        val toPhone = when (phoneNotice) {
+            PhoneNotice.ALWAYS -> true
+            PhoneNotice.WHEN_HIDDEN -> !isAppVisible
+            PhoneNotice.NEVER -> false
+        }
+        if (toPhone) postAlertNotification(message, silent = isAppVisible)
         _toastMessage.value = message
         scope.launch {
             delay(3200)
@@ -410,9 +437,42 @@ class UserManager(private val context: Context) {
         }
     }
 
+    private fun postAlertNotification(message: String, silent: Boolean) {
+        runCatching {
+            val manager = NotificationManagerCompat.from(context)
+            if (!manager.areNotificationsEnabled()) return
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context, ALERT_NOTIFICATION_ID, intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            // Cada aviso con su propio id para que no se pisen entre sí
+            val id = ALERT_NOTIFICATION_ID + (message.hashCode() and 0x3FF)
+            val notification = NotificationCompat.Builder(context, ALERTS_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification_aura)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .setSilent(silent)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .build()
+            manager.notify(id, notification)
+        }.onFailure { Timber.w(it, "No se pudo publicar el aviso en el panel de notificaciones") }
+    }
+
     private fun ensureDownloadNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            nm?.createNotificationChannel(
+                NotificationChannel(ALERTS_CHANNEL_ID, "Avisos de AURA Music", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Avisos de reproducción, biblioteca e importaciones"
+                    setShowBadge(true)
+                }
+            )
             val progressChannel = NotificationChannel(
                 DOWNLOAD_PROGRESS_CHANNEL_ID,
                 "Progreso de descargas",
@@ -875,7 +935,7 @@ class UserManager(private val context: Context) {
 
     fun addDownload(song: Song) {
         val notifId = (song.id.hashCode() and 0x7FFFFFFF).coerceAtLeast(2000)
-        showToast("⬇ Descargando en segundo plano: ${song.title}...")
+        showToast("⬇ Descargando en segundo plano: ${song.title}...", PhoneNotice.NEVER)
         postDownloadNotification(
             notificationId = notifId,
             title = "Descargando: ${song.title}",
@@ -925,7 +985,7 @@ class UserManager(private val context: Context) {
                     progress = -1,
                     ongoing = false
                 )
-                showToast("✓ Se descargó: ${song.title}")
+                showToast("✓ Se descargó: ${song.title}", PhoneNotice.NEVER)
             } else {
                 postDownloadNotification(
                     notificationId = notifId,
@@ -934,7 +994,7 @@ class UserManager(private val context: Context) {
                     progress = -1,
                     ongoing = false
                 )
-                showToast("✓ Añadida a Descargados: ${song.title}")
+                showToast("✓ Añadida a Descargados: ${song.title}", PhoneNotice.NEVER)
             }
         }
     }
@@ -1115,7 +1175,7 @@ class UserManager(private val context: Context) {
             }
             db.insertWithOnConflict("playlists", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
             reloadFromDb()
-            showToast("✓ Importadas ${songs.size} canciones en '$cleanTitle'")
+            showToast("✓ Importadas ${songs.size} canciones en '$cleanTitle'", PhoneNotice.ALWAYS)
         }
     }
 

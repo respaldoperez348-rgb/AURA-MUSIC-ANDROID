@@ -33,6 +33,7 @@ import androidx.media3.session.SessionToken
 import com.auramusic.app.AuraApplication
 import com.auramusic.app.data.models.Song
 import com.auramusic.app.data.repository.MusicRepository
+import com.auramusic.app.data.repository.UserManager
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
@@ -94,6 +95,8 @@ class PlayerManager(
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private var audioFocusRequest: AudioFocusRequest? = null
     private var hasAudioFocus: Boolean = false
+    /** La música se pausó por una interrupción corta (llamada, audio de otra app, aviso): reanudar al volver el foco. */
+    private var resumeOnFocusGain: Boolean = false
 
     companion object {
         /** Intentos extra por canción: hay hasta cinco fuentes de audio y cada reintento usa otra. */
@@ -165,10 +168,20 @@ class PlayerManager(
 
     private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
         when (focusChange) {
-            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // Otra app empezó a reproducir: pausa definitiva, sin reanudar sola
+                hasAudioFocus = false
+                resumeOnFocusGain = false
+                if (!isCrossfading) {
+                    deckPlayers.forEach { it?.pause() }
+                    updatePlaybackAndUiState { it.copy(isPlaying = false) }
+                }
+            }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                // Interrupción corta: pausar y recordar que hay que seguir después
                 hasAudioFocus = false
                 if (!isCrossfading) {
+                    resumeOnFocusGain = resumeOnFocusGain || activePlayer?.isPlaying == true
                     deckPlayers.forEach { it?.pause() }
                     updatePlaybackAndUiState { it.copy(isPlaying = false) }
                 }
@@ -182,6 +195,10 @@ class PlayerManager(
                 hasAudioFocus = true
                 if (!isCrossfading) {
                     activePlayer?.volume = 1.0f
+                }
+                if (resumeOnFocusGain) {
+                    resumeOnFocusGain = false
+                    resumeOrRestartPlayback()
                 }
             }
         }
@@ -409,7 +426,8 @@ class PlayerManager(
                     // No recorrer toda la cola en silencio: parar y explicar qué pasa
                     consecutiveFailedSongs = 0
                     AuraApplication.userManager.showToast(
-                        "No se pudo reproducir «${current.title}». Revisa tu conexión e inténtalo de nuevo"
+                        "No se pudo reproducir «${current.title}». Revisa tu conexión e inténtalo de nuevo",
+                        UserManager.PhoneNotice.ALWAYS
                     )
                     return
                 }
@@ -516,6 +534,7 @@ class PlayerManager(
             }
 
             override fun pause() {
+                resumeOnFocusGain = false
                 deckPlayers.forEach { it?.pause() }
                 updatePlaybackAndUiState { it.copy(isPlaying = false) }
             }
@@ -1108,6 +1127,8 @@ class PlayerManager(
 
     fun togglePlayPause() {
         val player = activePlayer ?: return
+        // Cualquier decisión del usuario anula la reanudación automática pendiente
+        resumeOnFocusGain = false
         if (player.isPlaying) {
             deckPlayers.forEach { it?.pause() }
             updatePlaybackAndUiState { it.copy(isPlaying = false) }
