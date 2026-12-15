@@ -16,7 +16,7 @@
 
 <br/>
 
-[**Descargar la última versión (v3.2.0)**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases/latest) &nbsp;•&nbsp; [**¿Quieres colaborar?**](CONTRIBUTING.md) &nbsp;•&nbsp; [**Todas las versiones**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases)
+[**Descargar la última versión (v3.2.0)**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases/latest) &nbsp;•&nbsp; [**¿Quieres colaborar?**](CONTRIBUTING.md) &nbsp;•&nbsp; [**Comunidad r/AuraMusicApp**](https://www.reddit.com/r/AuraMusicApp/) &nbsp;•&nbsp; [**Todas las versiones**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases)
 
 </div>
 
@@ -159,6 +159,8 @@ Puedes usar, estudiar, modificar y compartir AURA Music. Si distribuyes una vers
 ## 🙌 Colaborar
 
 AURA Music se construye con la comunidad. Buscamos gente para programación (Kotlin, Jetpack Compose, Media3), diseño, traducción y pruebas en distintos teléfonos. Lee la [guía para colaboradores](CONTRIBUTING.md) para empezar.
+
+Únete a la comunidad en Reddit, [r/AuraMusicApp](https://www.reddit.com/r/AuraMusicApp/): novedades, ayuda, ideas y gente con quien colaborar.
 
 ## 🙏 Créditos
 

@@ -14,6 +14,8 @@
 
 Si no sabes por dónde empezar, busca los *issues* con la etiqueta **good first issue**.
 
+¿Dudas o quieres presentarte? Pásate por nuestra comunidad en Reddit, [r/AuraMusicApp](https://www.reddit.com/r/AuraMusicApp/), y publica con el flair **Quiero colaborar**.
+
 ## Reportar un fallo
 
 Abre un [*issue*](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/issues/new/choose) con la plantilla **Reportar un fallo** e incluye:
