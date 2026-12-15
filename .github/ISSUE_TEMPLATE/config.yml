@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guía para colaboradores
+    url: https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/blob/main/CONTRIBUTING.md
+    about: Cómo preparar el proyecto y enviar cambios

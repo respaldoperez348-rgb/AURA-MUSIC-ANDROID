@@ -1,0 +1,23 @@
+name: Idea o mejora
+description: Propón una función nueva o una mejora
+labels: ["idea"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resolvería?
+      placeholder: "Cuando escucho música en el coche, me cuesta…"
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: ¿Cómo te imaginas la solución?
+    validations:
+      required: true
+  - type: checkboxes
+    id: ayuda
+    attributes:
+      label: ¿Te gustaría ayudar a hacerla?
+      options:
+        - label: Sí, me gustaría colaborar en esto

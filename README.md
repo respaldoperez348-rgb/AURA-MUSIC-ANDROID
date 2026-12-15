@@ -5,18 +5,18 @@
 ### **Reproductor de música moderno, rápido y personalizable para Android**
 *Streaming instantáneo con motor híbrido (`VISIONOS` + `InnerTubeX` + `Media3 SimpleCache`), 5 estilos de reproductor, Crossfade Dual-Deck, descargas offline con alerta sonora, letras sincronizadas con triple respaldo y diseño expresivo en Jetpack Compose.*
 
-[![Version](https://img.shields.io/badge/Release-v3.1.0-F5A623?style=for-the-badge&logo=android&logoColor=black)](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases/tag/v3.1.0)
+[![Version](https://img.shields.io/badge/Release-v3.2.0-F5A623?style=for-the-badge&logo=android&logoColor=black)](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases/tag/v3.2.0)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-10B981?style=for-the-badge&logo=android&logoColor=white)](#)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Material%203%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](#)
 [![Media3](https://img.shields.io/badge/Audio-AndroidX%20Media3%20ExoPlayer-EC4899?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/Licencia-GPL%20v3.0-F59E0B?style=for-the-badge)](#)
+[![License](https://img.shields.io/badge/Licencia-GPL%20v3.0-F59E0B?style=for-the-badge)](LICENSE)
 
 **Creado por David Tineo**
 
 <br/>
 
-[**Descargar APK Release v3.1.0 (Recomendado - 20 MB)**](releases/AuraMusic-v3.1.0-Release.apk) &nbsp;•&nbsp; [**Descargar APK Debug v3.1.0 (29 MB)**](releases/AuraMusic-v3.1.0-Debug.apk) &nbsp;•&nbsp; [**Ver Lanzamiento Oficial (GitHub Releases)**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases)
+[**Descargar la última versión (v3.2.0)**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases/latest) &nbsp;•&nbsp; [**¿Quieres colaborar?**](CONTRIBUTING.md) &nbsp;•&nbsp; [**Todas las versiones**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases)
 
 </div>
 
@@ -150,4 +150,16 @@ Reproductor/
 
 - **Creador:** David Tineo
 - **Repositorio Oficial:** [github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID)
-- **Licencia:** Distribuido bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**.
+- **Licencia:** Distribuido bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE).
+
+Puedes usar, estudiar, modificar y compartir AURA Music. Si distribuyes una versión modificada, debe seguir siendo GPL-3.0 y publicar su código fuente.
+
+---
+
+## 🙌 Colaborar
+
+AURA Music se construye con la comunidad. Buscamos gente para programación (Kotlin, Jetpack Compose, Media3), diseño, traducción y pruebas en distintos teléfonos. Lee la [guía para colaboradores](CONTRIBUTING.md) para empezar.
+
+## 🙏 Créditos
+
+- El módulo `innertube` y la librería [InnerTubeX](https://github.com/MetrolistGroup/innertubex) provienen del proyecto [Metrolist](https://github.com/MetrolistGroup/Metrolist), también bajo GPL-3.0. Gracias a sus autores.
