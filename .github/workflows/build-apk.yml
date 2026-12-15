@@ -68,23 +68,22 @@ jobs:
           path: release-assets/*.apk
           retention-days: 14
 
+      - name: Prepare Release Notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          # Notas propias de cada versión en release-notes/<etiqueta>.md; si no existen, un texto genérico
+          NOTES="release-notes/${GITHUB_REF_NAME}.md"
+          if [ ! -f "$NOTES" ]; then
+            mkdir -p release-notes
+            printf '## AURA Music %s\n\nReproductor de música libre para Android.\n' "$GITHUB_REF_NAME" > "$NOTES"
+          fi
+
       - name: Create GitHub Release on Tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: release-assets/*.apk
           name: AURA Music ${{ github.ref_name }}
-          body: |
-            ## AURA Music ${{ github.ref_name }} (Versión Oficial Estable)
-
-            **Creador**: David Tineo
-
-            ### Novedades y Características Principales
-            - **Motor de Audio AndroidX Media3 (`ExoPlayer` + `MediaSessionService`)**: Reproducción en segundo plano con controles nativos en el Centro de Notificaciones y pantalla de bloqueo.
-            - **Explore en Caracol Dinámico**: Recomendaciones en espiral adaptadas en tiempo real al género de la canción en reproducción.
-            - **Descargas Offline con Notificaciones**: Descarga real al almacenamiento local con progreso en el centro de notificaciones y gestión directa (*Descargar* / *Eliminar descarga*).
-            - **Letras Sincronizadas (LRC)**: Resaltado en tiempo real con ocultamiento automático de la caja de controles.
-            - **Perfiles Completos de Artistas y Álbumes**: Canciones populares, álbumes, sencillos y pestaña *Sobre* con biografía y artistas relacionados.
-            - **Personalización Total**: 7 temas visuales, 12 colores de acento y 6 iconos dinámicos para la pantalla de inicio de Android.
+          body_path: release-notes/${{ github.ref_name }}.md
           draft: false
           prerelease: false
