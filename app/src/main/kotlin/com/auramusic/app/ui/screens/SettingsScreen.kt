@@ -1,5 +1,10 @@
 package com.auramusic.app.ui.screens
 
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.layout.offset
+import com.auramusic.app.ui.theme.MonoLabel
+import com.auramusic.app.ui.theme.EyebrowLabel
+import com.auramusic.app.ui.components.Hairline
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -292,89 +297,19 @@ private fun SettingsMainView(
         contentPadding = PaddingValues(bottom = 60.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Atrás",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-                Text(
-                    text = strings.settings,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground
+            IconButton(onClick = onBackClick, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Atrás",
+                    tint = MaterialTheme.colorScheme.onBackground
                 )
             }
-
-            // Panel de acceso rápido (Bento Resumen de Estilo, Artistas y Crossfade)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { onNavigate(SettingsSubscreen.PLAYER_STYLE) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 2.dp
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = "ESTILO PLAYER",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = settings.playerStyleMode.title,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1
-                        )
-                    }
-                }
-
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { onNavigate(SettingsSubscreen.ARTIST_FEED_MODE) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 2.dp
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = "MODO ARTISTAS",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (settings.artistFeedMode == ArtistFeedMode.MORE_ARTISTS) "Más variedad" else "Todo el artista",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
+            Text(
+                text = strings.settings,
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+            )
 
             // Sección CUENTA
             SettingsSectionHeader("CUENTA")
@@ -384,7 +319,6 @@ private fun SettingsMainView(
                 onClick = onAccountClick
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Sección APARIENCIA
             SettingsSectionHeader("APARIENCIA")
@@ -393,51 +327,43 @@ private fun SettingsMainView(
                 subtitle = settings.theme.title,
                 onClick = { onNavigate(SettingsSubscreen.THEME) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.accentColor,
                 subtitle = settings.accentColor.displayName,
                 trailingCircleColor = MaterialTheme.colorScheme.primary,
                 onClick = { onNavigate(SettingsSubscreen.ACCENT_COLOR) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.playerBackdrop,
                 subtitle = settings.playerBackdropMode.title,
                 onClick = { onNavigate(SettingsSubscreen.PLAYER_BACKDROP) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = "Estilo del reproductor",
                 subtitle = settings.playerStyleMode.title,
                 onClick = { onNavigate(SettingsSubscreen.PLAYER_STYLE) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = "Barra de navegación",
                 subtitle = settings.navBarStyle.title,
                 onClick = { onNavigate(SettingsSubscreen.NAV_BAR_STYLE) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsToggleCard(
                 title = "Fondo dinámico según la canción",
                 checked = settings.dynamicSystemBackdrop,
                 onCheckedChange = onToggleDynamicSystemBg
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.language,
                 subtitle = settings.language.nativeName,
                 onClick = { onNavigate(SettingsSubscreen.LANGUAGE) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.appIcon,
                 subtitle = "Estilo actual: $selectedAppIcon",
                 onClick = { onNavigate(SettingsSubscreen.APP_ICON) }
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Sección REPRODUCCIÓN
             SettingsSectionHeader("REPRODUCCIÓN")
@@ -446,7 +372,6 @@ private fun SettingsMainView(
                 subtitle = "Ecualizador, BassBoost, Reverb, Velocidad y Sleep Timer",
                 onClick = onOpenAudioLab
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.audioQuality,
                 subtitle = when (settings.audioQuality) {
@@ -456,7 +381,6 @@ private fun SettingsMainView(
                 },
                 onClick = { onNavigate(SettingsSubscreen.AUDIO_QUALITY) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.crossfade,
                 subtitle = if (settings.crossfadeSeconds == 0) {
@@ -468,7 +392,6 @@ private fun SettingsMainView(
                 badgeText = if (settings.crossfadeSeconds > 0) "${settings.crossfadeSeconds}s" else null,
                 onClick = { onNavigate(SettingsSubscreen.CROSSFADE) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = "Modo de artistas y mezcla",
                 subtitle = settings.artistFeedMode.title,
@@ -476,34 +399,29 @@ private fun SettingsMainView(
                 badgeText = if (settings.artistFeedMode == ArtistFeedMode.MORE_ARTISTS) "Variedad" else "Completo",
                 onClick = { onNavigate(SettingsSubscreen.ARTIST_FEED_MODE) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsToggleCard(
                 title = "Inicio rápido de reproducción",
                 subtitle = "Pre-carga inteligente y buffer de baja latencia",
                 checked = settings.fastPlaybackStart,
                 onCheckedChange = onToggleFastStart
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsToggleCard(
                 title = strings.defaultShuffleTitle,
                 subtitle = strings.defaultShuffleSubtitle,
                 checked = settings.defaultShuffle,
                 onCheckedChange = onToggleDefaultShuffle
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsToggleCard(
                 title = strings.continuousPlayback,
                 checked = settings.continuousPlayback,
                 onCheckedChange = onToggleContinuous
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsToggleCard(
                 title = strings.offlineMode,
                 checked = settings.offlineMode,
                 onCheckedChange = onToggleOffline
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Sección OTROS
             SettingsSectionHeader("OTROS")
@@ -512,19 +430,16 @@ private fun SettingsMainView(
                 subtitle = "Spotify, Apple Music, Deezer, Música Local y CSV",
                 onClick = onOpenImportMusic
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.notifications,
                 subtitle = if (settings.playbackNotifications) "Activadas" else "Desactivadas",
                 onClick = { onNavigate(SettingsSubscreen.NOTIFICATIONS) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.aboutUs,
                 subtitle = "Nuestra misión y créditos open-source",
                 onClick = { onNavigate(SettingsSubscreen.ABOUT_US) }
             )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsCard(
                 title = strings.aboutAura,
                 subtitle = "Versión v3.1.0",
@@ -1484,13 +1399,12 @@ private fun AboutScreenView(
 
 @Composable
 private fun SubscreenHeader(title: String, onBack: () -> Unit) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(top = 8.dp, bottom = 12.dp)
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Atrás",
@@ -1499,7 +1413,7 @@ private fun SubscreenHeader(title: String, onBack: () -> Unit) {
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
     }
@@ -1508,13 +1422,14 @@ private fun SubscreenHeader(title: String, onBack: () -> Unit) {
 @Composable
 private fun SettingsSectionHeader(title: String) {
     Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
+        text = title.uppercase(),
+        style = EyebrowLabel,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 30.dp, bottom = 4.dp)
     )
 }
 
+/** Fila de ajustes plana: título, valor actual debajo y chevron; separada por una línea fina. */
 @Composable
 private fun SettingsCard(
     title: String,
@@ -1524,68 +1439,51 @@ private fun SettingsCard(
     badgeText: String? = null,
     onClick: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(
-            width = if (highlightActive) 1.dp else 0.85.dp,
-            color = if (highlightActive) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-            } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-            }
-        ),
-        tonalElevation = 0.dp
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .clickable { onClick() }
+                .padding(vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (highlightActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
             if (trailingCircleColor != null) {
                 Box(
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .clip(CircleShape)
                         .background(trailingCircleColor)
                 )
+                Spacer(Modifier.width(10.dp))
             } else if (badgeText != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    ) {
-                        Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                    Text("›", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else {
-                Text("›", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = badgeText,
+                    style = MonoLabel,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(8.dp))
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.size(18.dp)
+            )
         }
+        Hairline()
     }
 }
 
@@ -1596,32 +1494,22 @@ private fun SettingsToggleCard(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(
-            width = 0.85.dp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-        ),
-        tonalElevation = 0.dp
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .clickable { onCheckedChange(!checked) }
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 if (!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
@@ -1634,10 +1522,14 @@ private fun SettingsToggleCard(
                 onCheckedChange = onCheckedChange,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    uncheckedBorderColor = Color.Transparent
                 )
             )
         }
+        Hairline()
     }
 }
 
@@ -1648,23 +1540,23 @@ private fun OptionSelectCard(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .clickable { onClick() }
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                    ),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(Modifier.height(2.dp))
                 Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             RadioButton(
@@ -1673,6 +1565,7 @@ private fun OptionSelectCard(
                 colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
             )
         }
+        Hairline()
     }
 }
 

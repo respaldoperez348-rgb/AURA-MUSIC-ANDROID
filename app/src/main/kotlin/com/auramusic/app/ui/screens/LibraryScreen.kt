@@ -1,5 +1,12 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.ui.components.CoverShape
+import com.auramusic.app.ui.components.TrackRow
+import com.auramusic.app.ui.components.SectionHeader
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import com.auramusic.app.ui.theme.MonoLabel
+import com.auramusic.app.ui.components.Hairline
+import com.auramusic.app.ui.components.AuraGutter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,7 +75,6 @@ import com.auramusic.app.data.repository.UserPlaylist
 import com.auramusic.app.i18n.LocalAuraStrings
 import com.auramusic.app.ui.components.AuraCover
 
-private val CrimsonHeart = Color(0xFFE11D48)
 
 @Composable
 fun LibraryScreen(
@@ -94,8 +100,6 @@ fun LibraryScreen(
 ) {
     val strings = LocalAuraStrings.current
     val primaryColor = MaterialTheme.colorScheme.primary
-    val hairlineBorder = BorderStroke(0.85.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f))
-    val glassSurface = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f)
 
     var showCreatePlaylistDialog by remember { mutableStateOf(false) }
     var newPlaylistName by remember { mutableStateOf("") }
@@ -147,480 +151,177 @@ fun LibraryScreen(
             .statusBarsPadding(),
         contentPadding = PaddingValues(top = 6.dp, bottom = 185.dp)
     ) {
-        // Cabecera limpia: Biblioteca + (+) Nueva playlist + Offline + Estadísticas
+        // Cabecera: título en serif y acciones como glifos simples
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(start = AuraGutter, end = 8.dp, top = 22.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = strings.library,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 28.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onBackground
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f)
                 )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .clickable { showCreatePlaylistDialog = true },
-                        shape = CircleShape,
-                        color = glassSurface,
-                        border = hairlineBorder
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Nueva playlist",
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .clickable { onToggleOfflineMode() },
-                        shape = CircleShape,
-                        color = if (offlineMode) primaryColor.copy(alpha = 0.22f) else glassSurface,
-                        border = if (offlineMode) {
-                            BorderStroke(1.dp, primaryColor.copy(alpha = 0.7f))
-                        } else {
-                            hairlineBorder
-                        }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.CloudOff,
-                                contentDescription = strings.offlineMode,
-                                tint = if (offlineMode) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(17.dp)
-                            )
-                        }
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .clickable { onStatsClick() },
-                        shape = CircleShape,
-                        color = glassSurface,
-                        border = hairlineBorder
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.BarChart,
-                                contentDescription = strings.statsRecap,
-                                tint = primaryColor,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
+                IconButton(onClick = { showCreatePlaylistDialog = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "Nueva playlist", tint = MaterialTheme.colorScheme.onSurface)
                 }
-            }
-        }
-
-        // Cuadrícula Bento 2x2 en cristal esmerilado: Favoritos, Descargados, Música Local, Playlists
-        item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    LibraryBentoCard(
-                        title = strings.favorites,
-                        subtitle = strings.songsCount(favoritesCount),
-                        icon = Icons.Default.Favorite,
-                        iconTint = CrimsonHeart,
-                        surfaceColor = glassSurface,
-                        borderStroke = hairlineBorder,
-                        onClick = { onCategoryClick("Favorito") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    LibraryBentoCard(
-                        title = strings.downloaded,
-                        subtitle = strings.songsCount(downloadsCount),
-                        icon = Icons.Default.Download,
-                        iconTint = MaterialTheme.colorScheme.onSurface,
-                        surfaceColor = glassSurface,
-                        borderStroke = hairlineBorder,
-                        onClick = { onCategoryClick("Descargados") },
-                        modifier = Modifier.weight(1f)
+                IconButton(onClick = onToggleOfflineMode) {
+                    Icon(
+                        imageVector = Icons.Default.CloudOff,
+                        contentDescription = strings.offlineMode,
+                        tint = if (offlineMode) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    LibraryBentoCard(
-                        title = strings.localMusic,
-                        subtitle = strings.localFormatHint,
-                        icon = Icons.Default.Folder,
-                        iconTint = primaryColor,
-                        surfaceColor = glassSurface,
-                        borderStroke = hairlineBorder,
-                        onClick = onImportClick,
-                        modifier = Modifier.weight(1f)
-                    )
-                    LibraryBentoCard(
-                        title = strings.playlists,
-                        subtitle = strings.listsCount(playlistsCount),
-                        icon = Icons.AutoMirrored.Filled.PlaylistPlay,
-                        iconTint = MaterialTheme.colorScheme.onSurface,
-                        surfaceColor = glassSurface,
-                        borderStroke = hairlineBorder,
-                        onClick = { onCategoryClick("Playlist") },
-                        modifier = Modifier.weight(1f)
+                IconButton(onClick = onStatsClick) {
+                    Icon(
+                        imageVector = Icons.Default.BarChart,
+                        contentDescription = strings.statsRecap,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
+            if (offlineMode) {
+                Text(
+                    text = strings.offlineModeActive,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = primaryColor,
+                    modifier = Modifier.padding(horizontal = AuraGutter)
+                )
+            }
+            Spacer(modifier = Modifier.height(14.dp))
         }
 
-        // Banner destacado en cristal esmerilado: Importar música
+        // Índice de la biblioteca: filas con contador a la derecha, separadas por líneas finas
         item {
-            Spacer(modifier = Modifier.height(10.dp))
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .clickable { onImportClick() },
-                shape = RoundedCornerShape(20.dp),
-                color = glassSurface,
-                border = hairlineBorder
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .drawBehind {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(primaryColor.copy(alpha = 0.16f), Color.Transparent),
-                                    center = Offset(size.width * 0.92f, size.height * 0.5f),
-                                    radius = size.width * 0.42f
-                                ),
-                                center = Offset(size.width * 0.92f, size.height * 0.5f),
-                                radius = size.width * 0.42f
-                            )
-                        }
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = strings.importMusic,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = strings.importSubtitle,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(primaryColor),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = strings.importMusic,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Hairline(modifier = Modifier.padding(horizontal = AuraGutter))
+                LibraryIndexRow(Icons.Default.Favorite, strings.favorites, favoritesCount.toString(), primaryColor) { onCategoryClick("Favorito") }
+                LibraryIndexRow(Icons.Default.Download, strings.downloaded, downloadsCount.toString()) { onCategoryClick("Descargados") }
+                LibraryIndexRow(Icons.AutoMirrored.Filled.PlaylistPlay, strings.playlists, playlistsCount.toString()) { onCategoryClick("Playlist") }
+                LibraryIndexRow(Icons.Default.Album, strings.albums, albumsCount.toString()) { onCategoryClick("Álbumes") }
+                LibraryIndexRow(Icons.Default.People, strings.following, followingCount.toString()) { onCategoryClick("Seguidos") }
+                LibraryIndexRow(Icons.Default.Folder, strings.localMusic, strings.localFormatHint, onClick = onImportClick)
             }
         }
 
-        // Chips rápidos de Seguidos y Álbumes para mantener acceso directo
+        // Importar: enlace de texto, sin banner
         item {
-            Spacer(modifier = Modifier.height(10.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    .clickable { onImportClick() }
+                    .padding(horizontal = AuraGutter, vertical = 18.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onCategoryClick("Seguidos") },
-                    shape = RoundedCornerShape(14.dp),
-                    color = glassSurface,
-                    border = hairlineBorder
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.People,
-                            contentDescription = strings.following,
-                            tint = primaryColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Column {
-                            Text(
-                                text = strings.following,
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = strings.artistsCount(followingCount),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = strings.importMusic,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = strings.importSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onCategoryClick("Álbumes") },
-                    shape = RoundedCornerShape(14.dp),
-                    color = glassSurface,
-                    border = hairlineBorder
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Album,
-                            contentDescription = strings.albums,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Column {
-                            Text(
-                                text = strings.albums,
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = strings.albumsCount(albumsCount),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = primaryColor,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
 
-        // Sección: Tus Playlists + Tarjeta de Estadísticas
-        item {
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = strings.yourPlaylists,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                ),
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
-            )
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(userPlaylists, key = { "pl_card_${it.id}" }) { playlist ->
-                    Column(
-                        modifier = Modifier
-                            .width(106.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onPlaylistClick(playlist) }
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(106.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            color = glassSurface,
-                            border = hairlineBorder
+        // Playlists del usuario: fundas cuadradas en fila
+        if (userPlaylists.isNotEmpty()) {
+            item {
+                SectionHeader(
+                    title = strings.yourPlaylists,
+                    actionLabel = strings.seeAll,
+                    onAction = { onCategoryClick("Playlist") }
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = AuraGutter),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    items(userPlaylists, key = { "pl_card_${it.id}" }) { playlist ->
+                        Column(
+                            modifier = Modifier
+                                .width(128.dp)
+                                .clickable { onPlaylistClick(playlist) }
                         ) {
                             val coverUrl = playlist.songs.firstOrNull()?.thumbnailUrl.orEmpty()
-                            if (coverUrl.isNotBlank()) {
-                                AuraCover(
-                                    thumbnailUrl = coverUrl,
-                                    id = playlist.id,
-                                    title = playlist.title,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(
-                                            Brush.linearGradient(
-                                                colors = listOf(
-                                                    primaryColor.copy(alpha = 0.22f),
-                                                    MaterialTheme.colorScheme.surface
-                                                )
-                                            )
-                                        )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.MusicNote,
-                                        contentDescription = playlist.title,
-                                        tint = primaryColor,
-                                        modifier = Modifier.size(32.dp)
+                            Box(
+                                modifier = Modifier
+                                    .size(128.dp)
+                                    .clip(CoverShape)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (coverUrl.isNotBlank()) {
+                                    AuraCover(
+                                        thumbnailUrl = coverUrl,
+                                        id = playlist.id,
+                                        title = playlist.title,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        text = playlist.title.take(1).uppercase(),
+                                        style = MaterialTheme.typography.displaySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = playlist.title,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = strings.songsCount(playlist.songs.size),
+                                style = MonoLabel,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = playlist.title,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.5.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = strings.songsCount(playlist.songs.size),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
-                    }
-                }
-
-                // Tarjeta de Estadísticas integrada al final del carrusel (como en la lámina)
-                item {
-                    Column(
-                        modifier = Modifier
-                            .width(106.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onStatsClick() }
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(106.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            color = glassSurface,
-                            border = hairlineBorder
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                primaryColor.copy(alpha = 0.20f),
-                                                MaterialTheme.colorScheme.surface
-                                            )
-                                        )
-                                    )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.BarChart,
-                                    contentDescription = strings.statsRecap,
-                                    tint = primaryColor,
-                                    modifier = Modifier.size(40.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = strings.statsRecap,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.5.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = strings.statsSummaryHint,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
                     }
                 }
             }
         }
 
-        // Añadidos recientemente (de la biblioteca real del usuario)
+        // Añadidos recientemente
         item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = strings.recentlyAdded,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                ),
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
-            )
+            SectionHeader(title = strings.recentlyAdded)
         }
 
         if (recentAlbums.isEmpty() && recentFavorites.isEmpty()) {
             item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    color = glassSurface,
-                    border = hairlineBorder
-                ) {
-                    Column(
-                        modifier = Modifier.padding(22.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = strings.emptyLibraryTitle,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = strings.emptyLibrarySubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                Column(modifier = Modifier.padding(horizontal = AuraGutter)) {
+                    Text(
+                        text = strings.emptyLibraryTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = strings.emptyLibrarySubtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         } else {
@@ -629,7 +330,7 @@ fun LibraryScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onAlbumClick(album) }
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                        .padding(horizontal = AuraGutter, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AuraCover(
@@ -638,136 +339,78 @@ fun LibraryScreen(
                         title = album.title,
                         artist = album.artist,
                         modifier = Modifier
-                            .size(50.dp)
-                            .clip(RoundedCornerShape(12.dp)),
+                            .size(46.dp)
+                            .clip(CoverShape),
                         contentScale = ContentScale.Crop
                     )
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = album.title,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = album.artist,
+                            text = listOfNotNull(strings.albums, album.artist.takeIf { it.isNotBlank() }).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    IconButton(onClick = { onAlbumClick(album) }) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Ver álbum",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
 
             items(recentFavorites.take(5), key = { "lib_fav_${it.id}" }) { song ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSongClick(song) }
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AuraCover(
-                        thumbnailUrl = song.thumbnailUrl,
-                        id = song.id,
-                        title = song.title,
-                        artist = song.artist,
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = song.title,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = song.artist,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    IconButton(onClick = { onSongOptionsClick(song) }) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Opciones",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                TrackRow(
+                    song = song,
+                    onClick = { onSongClick(song) },
+                    onOptionsClick = { onSongOptionsClick(song) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun LibraryBentoCard(
+private fun LibraryIndexRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
-    subtitle: String,
-    icon: ImageVector,
-    iconTint: Color,
-    surfaceColor: Color,
-    borderStroke: BorderStroke,
+    meta: String,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(18.dp),
-        color = surfaceColor,
-        border = borderStroke
-    ) {
-        Column(
+    Column {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .clickable(onClick = onClick)
+                .padding(horizontal = AuraGutter, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = iconTint,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.height(6.dp))
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(16.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.5.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
             )
-            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = meta,
+                style = MonoLabel.copy(fontSize = 12.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.size(18.dp)
             )
         }
+        Hairline(modifier = Modifier.padding(horizontal = AuraGutter))
     }
 }

@@ -1,6 +1,13 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.utils.artistAndLength
+import com.auramusic.app.i18n.LocalAuraStrings
+import com.auramusic.app.ui.components.Eyebrow
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +31,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -197,7 +203,9 @@ fun SearchScreen(
         )
     }
 
+    val keyboard = LocalSoftwareKeyboardController.current
     val triggerQuery: (String) -> Unit = { newQuery ->
+        keyboard?.hide()
         query = newQuery
         showSuggestions = false
         onSearch(newQuery)
@@ -215,23 +223,15 @@ fun SearchScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
                     Text(
-                        text = "Buscar",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 30.sp
-                        ),
+                        text = LocalAuraStrings.current.search,
+                        style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "Explora géneros, artistas, álbumes y letras",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -299,12 +299,18 @@ fun SearchScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(22.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    keyboard?.hide()
+                    showSuggestions = false
+                }),
+                shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),
-                    focusedBorderColor = primaryColor,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f),
+                    unfocusedBorderColor = Color.Transparent,
+                    cursorColor = primaryColor
                 )
             )
 
@@ -314,10 +320,9 @@ fun SearchScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
-                    tonalElevation = 6.dp
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shadowElevation = 8.dp
                 ) {
                     Column(modifier = Modifier.padding(vertical = 6.dp)) {
                         suggestions.take(5).forEach { suggestion ->
@@ -331,7 +336,7 @@ fun SearchScreen(
                                 Icon(
                                     imageVector = Icons.Default.Search,
                                     contentDescription = null,
-                                    tint = primaryColor,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -363,11 +368,9 @@ fun SearchScreen(
             // 1. Chips de búsquedas en tendencia
             item {
                 Spacer(modifier = Modifier.height(14.dp))
-                Text(
+                Eyebrow(
                     text = "Tendencias ahora",
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp)
                 )
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
@@ -375,30 +378,18 @@ fun SearchScreen(
                 ) {
                     items(trendingQueries) { trend ->
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)),
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(6.dp))
                                 .clickable { triggerQuery(trend) }
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = primaryColor,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = trend,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Text(
+                                text = trend,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                            )
                         }
                     }
                 }
@@ -416,14 +407,14 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Artistas destacados (${artists.size})",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            text = "Artistas destacados",
+                            style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = if (showAllDiscoveryArtists) "Compactar" else "Ver más artistas",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = primaryColor,
+                            text = if (showAllDiscoveryArtists) "Ver menos" else "Ver todo",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable { showAllDiscoveryArtists = !showAllDiscoveryArtists }
@@ -528,12 +519,9 @@ fun SearchScreen(
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = "Explorar todo",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 19.sp
-                    ),
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 12.dp)
                 )
 
                 Column(
@@ -551,47 +539,38 @@ fun SearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(98.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(
-                                            Brush.linearGradient(
-                                                colors = listOf(cat.startColor, cat.endColor)
-                                            )
-                                        )
+                                        .height(112.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(cat.endColor)
                                         .clickable { triggerQuery(cat.query) }
                                 ) {
+                                    AuraCover(
+                                        thumbnailUrl = cat.coverUrl,
+                                        id = "cat_${cat.title}",
+                                        title = cat.title,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Brush.horizontalGradient(
+                                                    0f to cat.startColor.copy(alpha = 0.94f),
+                                                    0.55f to cat.endColor.copy(alpha = 0.78f),
+                                                    1f to cat.endColor.copy(alpha = 0.25f)
+                                                )
+                                            )
+                                    )
                                     Text(
                                         text = cat.title,
-                                        style = MaterialTheme.typography.titleSmall.copy(
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = 15.sp,
-                                            lineHeight = 19.sp
-                                        ),
+                                        style = MaterialTheme.typography.titleLarge.copy(lineHeight = 24.sp),
                                         color = Color.White,
                                         maxLines = 2,
                                         modifier = Modifier
-                                            .align(Alignment.TopStart)
-                                            .padding(start = 14.dp, top = 12.dp, end = 58.dp)
+                                            .align(Alignment.BottomStart)
+                                            .padding(start = 14.dp, bottom = 12.dp, end = 24.dp)
                                     )
-
-                                    // Portada inclinada en la esquina inferior derecha (firma visual estilo Spotify)
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .offset(x = 10.dp, y = 8.dp)
-                                            .size(66.dp)
-                                            .graphicsLayer { rotationZ = 22f }
-                                            .shadow(8.dp, RoundedCornerShape(10.dp))
-                                            .clip(RoundedCornerShape(10.dp))
-                                    ) {
-                                        AuraCover(
-                                            thumbnailUrl = cat.coverUrl,
-                                            id = "cat_${cat.title}",
-                                            title = cat.title,
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                    }
                                 }
                             }
                         }
@@ -668,6 +647,26 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(color = primaryColor)
+                    }
+                }
+            } else if (songs.isEmpty() && artists.isEmpty() && albums.isEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 40.dp)
+                    ) {
+                        Text(
+                            text = "Sin resultados para «$query»",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Revisa la conexión a internet o prueba con otras palabras.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -972,7 +971,7 @@ fun SearchScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${song.artist} • ${formatDuration(song.durationSeconds)}",
+                            text = song.artistAndLength(),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

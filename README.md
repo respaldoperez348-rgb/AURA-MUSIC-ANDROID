@@ -1,4 +1,4 @@
-# AURA Music (Android) — v3.1.0
+# AURA Music (Android) — v3.2.0
 
 <div align="center">
 
@@ -19,6 +19,19 @@
 [**Descargar APK Release v3.1.0 (Recomendado - 20 MB)**](releases/AuraMusic-v3.1.0-Release.apk) &nbsp;•&nbsp; [**Descargar APK Debug v3.1.0 (29 MB)**](releases/AuraMusic-v3.1.0-Debug.apk) &nbsp;•&nbsp; [**Ver Lanzamiento Oficial (GitHub Releases)**](https://github.com/respaldoperez348-rgb/AURA-MUSIC-ANDROID/releases)
 
 </div>
+
+---
+
+## Novedades v3.2.0 — rediseño "Estudio"
+
+La interfaz se rehízo con un lenguaje propio, más cercano a una funda de disco o una revista de música que a una plantilla genérica:
+
+- **Tipografía con tres voces**: serif para títulos y nombres de canciones, sans para lectura, mono con cifras tabulares para tiempos, kbps y numeración (`ui/theme/Type.kt`).
+- **Paleta afinada a mano**: negros cálidos y acentos desaturados que no compiten con las portadas (`ui/theme/Color.kt`).
+- **Sin cristal ni brillos**: fuera los halos radiales, los bordes de 1 px y los chips en píldora; ahora hay líneas finas, pestañas de texto subrayadas y portadas con esquinas casi rectas.
+- **Nuevo reproductor Estudio** (estilo por defecto): portada grande, línea de tiempo precisa con arrastre, letra activa como subtítulo y barra de herramientas (`ui/screens/StudioPlayer.kt`).
+- **Inicio, Biblioteca, Buscar, Explorar y Ajustes** rediseñados sobre componentes compartidos (`ui/components/AuraDesign.kt`).
+- **Datos honestos**: se eliminaron cifras inventadas (reproducciones, oyentes, premios y álbumes ficticios para artistas sin datos) y la duración falsa de 3:30 para canciones sin duración conocida.
 
 ---
 

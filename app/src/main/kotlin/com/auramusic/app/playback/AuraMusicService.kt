@@ -34,7 +34,7 @@ class AuraMusicService : MediaSessionService() {
                 .setChannelName(R.string.app_name)
                 .build()
                 .apply {
-                    setSmallIcon(R.mipmap.ic_launcher)
+                    setSmallIcon(R.drawable.ic_notification_aura)
                 }
         )
 
@@ -74,14 +74,18 @@ class AuraMusicService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // Cuando el usuario cierra la app deslizándola desde Recientes, detener reproducción y cerrar el servicio
-        runCatching {
-            AuraApplication.playerManager.stopPlaybackForTaskRemoval()
-            mediaSession?.player?.pause()
-            mediaSession?.player?.stop()
+        // Al cerrar la app desde Recientes la música sigue sonando, con sus controles en el panel
+        // de notificaciones, como en cualquier reproductor. Solo se cierra todo si no había nada sonando.
+        val player = mediaSession?.player
+        val keepPlaying = player != null && player.playWhenReady && player.mediaItemCount > 0
+        if (!keepPlaying) {
+            runCatching {
+                AuraApplication.playerManager.stopPlaybackForTaskRemoval()
+                player?.stop()
+            }
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
         }
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
         super.onTaskRemoved(rootIntent)
     }
 

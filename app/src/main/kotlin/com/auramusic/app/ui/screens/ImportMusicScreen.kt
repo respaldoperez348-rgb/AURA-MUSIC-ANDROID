@@ -1,5 +1,6 @@
 package com.auramusic.app.ui.screens
 
+import com.auramusic.app.utils.artistAndLength
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -366,7 +367,7 @@ fun ImportMusicScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${song.artist} • ${formatDuration(song.durationSeconds)}",
+                            text = song.artistAndLength(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

@@ -21,8 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -140,28 +142,18 @@ fun AuraPlayerBackdrop(
     ) {
         when (mode) {
             PlayerBackdropMode.AURA_HALO -> {
+                // Lavado vertical con el color de la portada, oscurecido para no competir con ella.
+                val wash = lerp(animatedHalo, baseBg, if (isDark) 0.45f else 0.55f)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .drawBehind {
-                            val center = Offset(size.width * 0.5f, size.height * haloCenterYFraction)
-                            val radius = (size.minDimension * 0.68f) * effectivePulse
-                            val alphaCore = if (isDark) 0.42f else 0.24f
-                            val alphaMid = if (isDark) 0.16f else 0.09f
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colorStops = arrayOf(
-                                        0f to animatedHalo.copy(alpha = alphaCore),
-                                        0.48f to animatedHalo.copy(alpha = alphaMid),
-                                        1f to Color.Transparent
-                                    ),
-                                    center = center,
-                                    radius = radius
-                                ),
-                                radius = radius,
-                                center = center
+                        .background(
+                            Brush.verticalGradient(
+                                0f to wash,
+                                (haloCenterYFraction + 0.18f).coerceIn(0.2f, 0.9f) to wash.copy(alpha = 0.55f),
+                                1f to baseBg.copy(alpha = 0f)
                             )
-                        }
+                        )
                 )
             }
 
@@ -237,36 +229,19 @@ fun AuraSystemAmbientBackground(
             .background(baseBg)
             .drawBehind {
                 if (!enabled) return@drawBehind
-                val topAlpha = if (isDark) 0.34f else 0.20f
-                val bottomAlpha = if (isDark) 0.22f else 0.12f
-                val topRadius = (size.width * 0.95f) * scale
-                drawCircle(
-                    brush = Brush.radialGradient(
+                // Un único lavado superior, sin manchas: tiñe la cabecera con la portada en curso.
+                val topAlpha = if (isDark) 0.22f else 0.14f
+                drawRect(
+                    brush = Brush.verticalGradient(
                         colorStops = arrayOf(
                             0f to animPrimary.copy(alpha = topAlpha),
-                            0.55f to animPrimary.copy(alpha = topAlpha * 0.35f),
+                            0.5f to animSecondary.copy(alpha = topAlpha * 0.25f),
                             1f to Color.Transparent
                         ),
-                        center = Offset(size.width * 0.5f, size.height * 0.08f),
-                        radius = topRadius
+                        startY = 0f,
+                        endY = size.height * 0.45f * scale
                     ),
-                    radius = topRadius,
-                    center = Offset(size.width * 0.5f, size.height * 0.08f)
-                )
-
-                val botRadius = (size.width * 0.85f) * scale
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colorStops = arrayOf(
-                            0f to animSecondary.copy(alpha = bottomAlpha),
-                            0.6f to animSecondary.copy(alpha = bottomAlpha * 0.25f),
-                            1f to Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.5f, size.height * 0.92f),
-                        radius = botRadius
-                    ),
-                    radius = botRadius,
-                    center = Offset(size.width * 0.5f, size.height * 0.92f)
+                    size = Size(size.width, size.height * 0.45f)
                 )
             }
     )

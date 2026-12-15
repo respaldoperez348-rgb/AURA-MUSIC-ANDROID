@@ -33,6 +33,7 @@ import androidx.media3.session.SessionToken
 import com.auramusic.app.AuraApplication
 import com.auramusic.app.data.models.Song
 import com.auramusic.app.data.repository.MusicRepository
+import com.auramusic.app.data.repository.UserManager
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
@@ -94,8 +95,14 @@ class PlayerManager(
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private var audioFocusRequest: AudioFocusRequest? = null
     private var hasAudioFocus: Boolean = false
+    /** La música se pausó por una interrupción corta (llamada, audio de otra app, aviso): reanudar al volver el foco. */
+    private var resumeOnFocusGain: Boolean = false
 
     companion object {
+        /** Intentos extra por canción: hay hasta cinco fuentes de audio y cada reintento usa otra. */
+        private const val MAX_STREAM_RETRIES = 4
+        private const val MAX_CONSECUTIVE_FAILED_SONGS = 3
+
         @Volatile
         private var sharedAudioCache: SimpleCache? = null
         private val cacheLock = Any()
@@ -142,6 +149,10 @@ class PlayerManager(
     private var unshuffledQueue: List<Song> = emptyList()
     private var isUserCollectionQueue: Boolean = false
     private var retriedSongId: String? = null
+    /** Reintentos ya hechos para [retriedSongId]; cada uno pide el audio a otra fuente. */
+    private var songRetryCount: Int = 0
+    /** Canciones seguidas que no se pudieron reproducir; al llegar al tope se detiene en vez de recorrer la cola. */
+    private var consecutiveFailedSongs: Int = 0
     @Volatile
     private var isUiVisible: Boolean = true
     private var currentSpeed: Float = 1f
@@ -157,10 +168,20 @@ class PlayerManager(
 
     private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
         when (focusChange) {
-            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // Otra app empezó a reproducir: pausa definitiva, sin reanudar sola
+                hasAudioFocus = false
+                resumeOnFocusGain = false
+                if (!isCrossfading) {
+                    deckPlayers.forEach { it?.pause() }
+                    updatePlaybackAndUiState { it.copy(isPlaying = false) }
+                }
+            }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                // Interrupción corta: pausar y recordar que hay que seguir después
                 hasAudioFocus = false
                 if (!isCrossfading) {
+                    resumeOnFocusGain = resumeOnFocusGain || activePlayer?.isPlaying == true
                     deckPlayers.forEach { it?.pause() }
                     updatePlaybackAndUiState { it.copy(isPlaying = false) }
                 }
@@ -174,6 +195,10 @@ class PlayerManager(
                 hasAudioFocus = true
                 if (!isCrossfading) {
                     activePlayer?.volume = 1.0f
+                }
+                if (resumeOnFocusGain) {
+                    resumeOnFocusGain = false
+                    resumeOrRestartPlayback()
                 }
             }
         }
@@ -332,6 +357,8 @@ class PlayerManager(
                     }
                     Player.STATE_READY -> {
                         retriedSongId = null
+                        songRetryCount = 0
+                        consecutiveFailedSongs = 0
                         audioLab.attachAudioSession(player.audioSessionId)
                         player.playbackParameters = PlaybackParameters(currentSpeed, currentPitch)
                         updatePlaybackAndUiState {
@@ -365,14 +392,20 @@ class PlayerManager(
             override fun onPlayerError(error: PlaybackException) {
                 if (deckIndex != activeDeckIdx) return
                 Timber.e(error, "ExoPlayer Error en deck $deckIndex: ${error.errorCodeName}")
-                val current = _playbackState.value.currentSong
-                val lastPos = _playbackState.value.currentPositionMs
-                if (current != null) {
-                    // Invalidar siempre la URL en caché para no reintentar una URL expirada o bloqueada
-                    repository.invalidateStreamCache(current.id)
+                val current = _playbackState.value.currentSong ?: run {
+                    updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
+                    return
                 }
-                if (current != null && retriedSongId != current.id) {
+                val lastPos = _playbackState.value.currentPositionMs
+                // Descartar la URL y anotar el cliente que la dio, para que el reintento use otra fuente
+                repository.reportStreamFailure(current.id)
+
+                if (retriedSongId != current.id) {
                     retriedSongId = current.id
+                    songRetryCount = 0
+                }
+                if (songRetryCount < MAX_STREAM_RETRIES) {
+                    songRetryCount++
                     playSong(
                         song = current,
                         queue = _playbackState.value.queue,
@@ -381,26 +414,32 @@ class PlayerManager(
                         shuffleOrder = null,
                         isUserCollection = isUserCollectionQueue
                     )
-                } else {
-                    updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
-                    // Si falló al cambiar de canción en una cola de varias pistas, pasar a la siguiente pista disponible
-                    val queue = _playbackState.value.queue
-                    if (current != null && queue.size > 1) {
-                        val idx = queue.indexOfFirst { it.id == current.id }
-                        if (idx != -1 && idx + 1 < queue.size) {
-                            val fallbackNext = queue[idx + 1]
-                            retriedSongId = current.id
-                            playSong(
-                                song = fallbackNext,
-                                queue = queue,
-                                startPositionMs = 0L,
-                                isQueueNavigation = true,
-                                shuffleOrder = null,
-                                isUserCollection = isUserCollectionQueue
-                            )
-                        }
-                    }
+                    return
                 }
+
+                updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
+                consecutiveFailedSongs++
+                val queue = _playbackState.value.queue
+                val idx = queue.indexOfFirst { it.id == current.id }
+                val fallbackNext = queue.getOrNull(idx + 1)?.takeIf { idx != -1 }
+                if (fallbackNext == null || consecutiveFailedSongs >= MAX_CONSECUTIVE_FAILED_SONGS) {
+                    // No recorrer toda la cola en silencio: parar y explicar qué pasa
+                    consecutiveFailedSongs = 0
+                    AuraApplication.userManager.showToast(
+                        "No se pudo reproducir «${current.title}». Revisa tu conexión e inténtalo de nuevo",
+                        UserManager.PhoneNotice.ALWAYS
+                    )
+                    return
+                }
+                AuraApplication.userManager.showToast("No se pudo reproducir «${current.title}», pasando a la siguiente")
+                playSong(
+                    song = fallbackNext,
+                    queue = queue,
+                    startPositionMs = 0L,
+                    isQueueNavigation = true,
+                    shuffleOrder = null,
+                    isUserCollection = isUserCollectionQueue
+                )
             }
         })
 
@@ -460,6 +499,11 @@ class PlayerManager(
                 }
             }
 
+            // Los errores de stream se gestionan aquí (reintentos con otra fuente y aviso propio).
+            // Si se pasaran al sistema, Android mostraría "error del reproductor" en la notificación
+            // y la pantalla de bloqueo por cada intento fallido, aunque la canción acabe sonando.
+            override fun getPlayerError(): PlaybackException? = null
+
             override fun isPlaying(): Boolean = activePlayer?.isPlaying ?: false
             override fun getPlaybackState(): Int = activePlayer?.playbackState ?: Player.STATE_IDLE
             override fun getPlayWhenReady(): Boolean = activePlayer?.playWhenReady ?: false
@@ -490,6 +534,7 @@ class PlayerManager(
             }
 
             override fun pause() {
+                resumeOnFocusGain = false
                 deckPlayers.forEach { it?.pause() }
                 updatePlaybackAndUiState { it.copy(isPlaying = false) }
             }
@@ -767,6 +812,7 @@ class PlayerManager(
 
         if (!isQueueNavigation) {
             isUserCollectionQueue = isUserCollection
+            consecutiveFailedSongs = 0
         }
 
         // En reproducción directa (sin crossfade en curso), usar siempre el Deck 0 primario
@@ -857,6 +903,8 @@ class PlayerManager(
                 Timber.e("No se pudo obtener URL de stream para: ${song.title}")
                 if (offlineOnly) {
                     AuraApplication.userManager.showToast("Modo Offline activo: esta canción no está descargada")
+                } else {
+                    AuraApplication.userManager.showToast("No se pudo cargar «${song.title}». Revisa tu conexión")
                 }
                 updatePlaybackAndUiState { it.copy(isLoading = false, isPlaying = false) }
             }
@@ -939,8 +987,8 @@ class PlayerManager(
 
             if (!isActive) return@launch
             if (incomingPlayer.playbackState == Player.STATE_IDLE) {
-                // Si el stream en caché falló al preparar, invalidar y reproducir de forma directa
-                repository.invalidateStreamCache(nextSong.id)
+                // Si el stream en caché falló al preparar, descartarlo y reproducir de forma directa
+                repository.reportStreamFailure(nextSong.id)
                 isCrossfading = false
                 retiringDeckIdx = -1
                 playSong(
@@ -1079,6 +1127,8 @@ class PlayerManager(
 
     fun togglePlayPause() {
         val player = activePlayer ?: return
+        // Cualquier decisión del usuario anula la reanudación automática pendiente
+        resumeOnFocusGain = false
         if (player.isPlaying) {
             deckPlayers.forEach { it?.pause() }
             updatePlaybackAndUiState { it.copy(isPlaying = false) }
@@ -1322,7 +1372,7 @@ class PlayerManager(
                             album = obj.optString("album").takeIf { it.isNotBlank() },
                             albumId = obj.optString("albumId").takeIf { it.isNotBlank() },
                             thumbnailUrl = obj.optString("thumbnailUrl", ""),
-                            durationSeconds = obj.optLong("durationSeconds", 210L),
+                            durationSeconds = obj.optLong("durationSeconds", 0L),
                             localFilePath = obj.optString("localFilePath").takeIf { it.isNotBlank() }
                         )
                     )

@@ -12,8 +12,8 @@ android {
         applicationId = "com.auramusic.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "3.1.1"
+        versionCode = 28
+        versionName = "3.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -54,6 +54,9 @@ dependencies {
 
     // Media3
     implementation(libs.media3)
+    implementation(libs.mlkit.translate)
+    implementation(libs.lifecycle.process)
+    implementation(libs.mlkit.language.id)
     implementation(libs.media3.okhttp)
     implementation(libs.media3.session)
 

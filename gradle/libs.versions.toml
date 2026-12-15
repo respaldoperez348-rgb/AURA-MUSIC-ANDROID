@@ -20,6 +20,8 @@ coil = "3.6.3"
 ucrop = "2.2.11"
 guava = "33.7.1-jre"
 coroutinesGuava = "1.11.0"
+mlkitTranslate = "17.0.3"
+mlkitLanguageId = "17.0.6"
 activity = "1.13.0"
 hiltNavigation = "1.4.0"
 datastore = "1.2.1"
@@ -31,13 +33,15 @@ junit = "4.13.2"
 timber = "5.0.1"
 materialKolor = "5.0.1"
 kuromojiIpadic = "0.9.0"
-innertubex = "v0.11.2"
+innertubex = "v0.14.0"
 tinypinyin = "2.0.3"
 protobuf = "4.36.2"
 
 [libraries]
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutinesGuava" }
+mlkit-translate = { module = "com.google.mlkit:translate", version.ref = "mlkitTranslate" }
+mlkit-language-id = { module = "com.google.mlkit:language-id", version.ref = "mlkitLanguageId" }
 
 gradle = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
 activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }

@@ -112,7 +112,7 @@
         <service
             android:name=".playback.AuraMusicService"
             android:foregroundServiceType="mediaPlayback"
-            android:stopWithTask="true"
+            android:stopWithTask="false"
             android:exported="true">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
